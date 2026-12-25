@@ -51,4 +51,10 @@
     <string name="ninguna_funciono">Probé %1$d configuraciones y ninguna abrió el juego. Volví a la recomendada.\n\nEn Descargas/%2$s quedó un informe de cada intento.</string>
     <string name="ajustes_no_guardados">No se pudieron guardar los ajustes.</string>
     <string name="probando_igual">No se pudo preparar el juego. Lo intento otra vez en %3$d s…</string>
+    <string name="buscar_fps">Buscar más FPS</string>
+    <string name="buscar_fps_ayuda">Juega normal unos 5 minutos, mejor en la misma pista o zona. La app irá probando cómo repartir el juego en el procesador y se quedará con lo que vaya mejor. Puede que los FPS suban y bajen mientras prueba.</string>
+    <string name="busqueda_falta">Faltó tiempo para comparar. La próxima vez que lo abras seguirá buscando: juega unos 5 minutos seguidos.</string>
+    <string name="busqueda_fallo">Tu teléfono no dejó cambiar los núcleos. El juego sigue como antes.</string>
+    <string name="busqueda_igual">Probé las tres formas y ninguna mejora lo que ya tenías: %1$d FPS. Lo dejo como estaba.</string>
+    <string name="busqueda_mejora">¡Encontré algo mejor! De %1$d a %2$d FPS de media. Ya quedó guardado para este juego.</string>
 </resources>

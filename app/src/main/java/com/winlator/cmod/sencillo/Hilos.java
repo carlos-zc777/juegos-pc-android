@@ -12,11 +12,12 @@ import java.util.Map;
 /** Cuánto trabaja cada hilo de un proceso entre una medida y la siguiente. No usa Android. */
 public final class Hilos {
     public static final class Hilo {
+        public final String id;
         public final String nombre;
         /** 100 es un núcleo entero. */
         public final int uso;
         public final int nucleo;
-        Hilo(String nombre, int uso, int nucleo) { this.nombre = nombre; this.uso = uso; this.nucleo = nucleo; }
+        Hilo(String id, String nombre, int uso, int nucleo) { this.id = id; this.nombre = nombre; this.uso = uso; this.nucleo = nucleo; }
     }
 
     private final Map<String, Long> antes = new HashMap<>();
@@ -48,7 +49,7 @@ public final class Hilos {
             catch (NumberFormatException error) { continue; }
             ahora.put(tarea.getName(), total);
             Long previo = antes.get(tarea.getName());
-            if (!primera) lista.add(new Hilo(linea.substring(abre + 1, cierra), (int) Math.round(100.0 * (total - (previo == null ? total : previo)) / tictac / segundos), nucleo));
+            if (!primera) lista.add(new Hilo(tarea.getName(), linea.substring(abre + 1, cierra), (int) Math.round(100.0 * (total - (previo == null ? total : previo)) / tictac / segundos), nucleo));
         }
         antes.clear();
         antes.putAll(ahora);

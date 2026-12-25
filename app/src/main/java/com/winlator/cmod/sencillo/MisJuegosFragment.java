@@ -180,6 +180,11 @@ public class MisJuegosFragment extends Fragment {
             juego.saveData();
             adaptador.notifyDataSetChanged();
         }
+        if (!fin.hallazgo.isEmpty()) {
+            if (fin.segundos >= MUY_PRONTO) Ajustes.marcarQueFunciona(juego, true);
+            contarBusqueda(juego, fin);
+            return;
+        }
         if (Ajustes.funciona(juego)) return;
         if (!fin.golpe && fin.segundos >= SUFICIENTE) { Ajustes.marcarQueFunciona(juego, true); return; }
         if (!fin.golpe && fin.sola && fin.segundos < MUY_PRONTO) {
@@ -188,6 +193,23 @@ public class MisJuegosFragment extends Fragment {
             else probarSiguiente(juego, true);
         }
         else preguntarSiAbrio(juego);
+    }
+
+    private void contarBusqueda(Shortcut juego, Sesion.Fin fin) {
+        String texto = fin.hallazgo.equals("FALTA") ? getString(R.string.busqueda_falta)
+                : fin.hallazgo.equals("FALLO") ? getString(R.string.busqueda_fallo)
+                : fin.hallazgo.equals(Reparto.Forma.NORMAL.name()) ? getString(R.string.busqueda_igual, fin.fpsAntes)
+                : getString(R.string.busqueda_mejora, fin.fpsAntes, fin.fpsDespues);
+        new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(texto).setPositiveButton(android.R.string.ok, null).show();
+    }
+
+    private void buscarFps(Shortcut juego) {
+        new AlertDialog.Builder(requireActivity()).setTitle(R.string.buscar_fps).setMessage(R.string.buscar_fps_ayuda)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.jugar, (d, i) -> TRABAJO.execute(() -> {
+                    boolean listo = Ajustes.pedirBusqueda(juego);
+                    principal.post(() -> { if (isAdded()) { if (listo) jugar(juego); else aviso(R.string.ajustes_no_guardados); } });
+                })).show();
     }
 
     private void preguntarSiAbrio(Shortcut juego) {
@@ -479,12 +501,14 @@ public class MisJuegosFragment extends Fragment {
                 getString(R.string.modo_actual, getString(Modo.de(juego).nombre)),
                 getString(R.string.controles_actual, getString(Controles.de(juego).nombre)),
                 getString(R.string.configuracion_actual, configuracion(Ajustes.intento(juego))),
+                getString(R.string.buscar_fps),
                 getString(R.string.quitar_de_lista)};
         new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setItems(filas, (d, i) -> {
             if (i == 0) jugar(juego);
             else if (i == 1) elegirModo(juego);
             else if (i == 2) elegirControles(juego);
             else if (i == 3) elegirConfiguracion(juego);
+            else if (i == 4) buscarFps(juego);
             else confirmarQuitar(juego);
         }).show();
     }

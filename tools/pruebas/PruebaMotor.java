@@ -32,6 +32,12 @@ public class PruebaMotor {
     ok("hilos primera vez",h.medir(pr.toFile(),1_000_000_000L).size(),0);
     Files.writeString(pr.resolve("task/7/stat"),"7 (Unity) Main)"+String.format(st,500,50,7)); Files.writeString(pr.resolve("task/8/stat"),"8 (b)"+String.format(st,30,30,1));
     java.util.List<Hilos.Hilo> hh=h.medir(pr.toFile(),6_000_000_000L); ok("hilo que más trabaja",hh.get(0).nombre+" "+hh.get(0).uso+" "+hh.get(0).nucleo,"Unity) Main 90 7"); ok("suma de hilos",Hilos.suma(hh),100);
+    ok("máscara",Reparto.mascara("4,5,6,7")+" "+Reparto.mascara("0,1,2,3,4,5,6,7"),"f0 ff");
+    for(int caso=0;caso<4;caso++){ Reparto r=new Reparto(); java.util.Random az=new java.util.Random(7); double[][] nivel={{36,44,40},{36,37,36},{44,36,50},{36,30,31}};
+      if(caso==0) for(int i=0;i<4;i++) r.anotar(i==3?0:30);
+      int base=r.rondas(); while(r.rondas()<base+6) r.anotar(nivel[caso][r.toca().ordinal()]*(0.92+0.16*az.nextDouble()));
+      if(caso>0) ok("reparto caso "+caso,r.ganadora(),caso==2?Reparto.Forma.PESADOS:Reparto.Forma.NORMAL); else ok("reparto caso 0",r.ganadora(),Reparto.Forma.RAPIDOS); }
+    Reparto corto=new Reparto(); for(int i=0;i<6;i++) corto.anotar(corto.toca()==Reparto.Forma.NORMAL?20:60); ok("con pocas rondas no decide",corto.ganadora(),Reparto.Forma.NORMAL);
     for(String f:a){Motor m=Motor.de(new File(f)); System.out.println(new File(f).getName()+" -> "+m.tipo+" "+m.bits+" "+m.dlls); int i=0; for(var p:Plan.para(m,"version=1.10.3-arm64ec-async,framerate=0")) System.out.println("   "+(i++)+" "+p);}
     System.out.println(mal==0?"TODO BIEN":"FALLAN "+mal);
   }}

@@ -57,6 +57,29 @@ public final class Ajustes {
         datos.edit().putInt("version", com.winlator.cmod.BuildConfig.VERSION_CODE).apply();
     }
 
+    static Reparto.Forma reparto(Shortcut juego) {
+        String guardada = juego.getExtra("nucleosSencillo");
+        for (Reparto.Forma forma : Reparto.Forma.values()) if (forma.name().equals(guardada)) return forma;
+        return Reparto.Forma.NORMAL;
+    }
+
+    static boolean buscaFps(Shortcut juego) { return "1".equals(juego.getExtra("buscarSencillo")); }
+
+    static boolean pedirBusqueda(Shortcut juego) {
+        juego.putExtra("buscarSencillo", "1");
+        return juego.saveData();
+    }
+
+    /** Si la partida fue muy corta se deja pedida para la próxima. */
+    static String guardarBusqueda(Shortcut juego, Reparto pruebas) {
+        if (!pruebas.alcanza()) return "FALTA";
+        Reparto.Forma mejor = pruebas.ganadora();
+        juego.putExtra("nucleosSencillo", mejor == Reparto.Forma.NORMAL ? null : mejor.name());
+        juego.putExtra("buscarSencillo", null);
+        juego.saveData();
+        return mejor.name();
+    }
+
     /** Lee el .exe: no llamar desde el hilo de la pantalla. */
     public static List<Map<String, String>> plan(Shortcut juego) {
         File exe = juego.resolveExecutableFile();

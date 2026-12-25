@@ -29,6 +29,9 @@ public abstract class CpuClusters {
         return performancePinningEnabled ? result : allCPUList(Runtime.getRuntime().availableProcessors());
     }
 
+    /** The faster clusters, whether or not pinning is enabled; every core when they are all alike. */
+    public static String getFastCPUList() { return resolvePerformanceCPUList(); }
+
     private static String resolvePerformanceCPUList() {
         int numProcessors = Runtime.getRuntime().availableProcessors();
         if (numProcessors <= 1) return "0";

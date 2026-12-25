@@ -109,6 +109,8 @@ tocar("Muck")
 if not hay("(Setup: Alternative|Configuración: Alternativa) 2"): foto("fallo"); salir("la configuración no cambió")
 tocar("(Setup|Configuración): .*"); tocar("Recommended|Recomendada"); time.sleep(2)
 
+tocar("Muck"); tocar("Find more FPS|Buscar más FPS"); foto("12b-buscar-fps"); tocar("Cancel|Cancelar"); time.sleep(1)
+
 # Desde un zip
 tocar("Add game|Agregar juego"); tocar("In a .zip file|En un archivo .zip"); time.sleep(3); foto("13-elegir-zip")
 for vez in range(5):

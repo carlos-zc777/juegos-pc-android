@@ -20,3 +20,5 @@ Base: WinXclipse 0.9.6, commit `cb50f19e7a83867a6678de96fa36c831d76c6045` (2026-
 - Idioma del sistema sin país ("es_.UTF-8") corregido al abrir un juego.
 - El informe incluye el diario propio de los juegos de Unity.
 - Versión 0.4. El informe anota cada 5 segundos FPS, uso de gráficos y procesador, temperatura y los hilos que más trabajan, y se guarda uno por partida (los 12 últimos de cada juego). Todo se queda en el teléfono.
+- Versión 0.5. "Buscar más FPS": durante una partida se turna tres repartos del juego entre los núcleos del procesador, compara los FPS y guarda el mejor para ese juego. Si ninguno mejora de verdad, no cambia nada.
+- Las sesiones que mueren al arrancar se cierran solas. WineD3D ya no está entre las configuraciones que se prueban: con el compositor Vulkan no muestra imagen.
