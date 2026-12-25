@@ -1,0 +1,7 @@
+*.tzst !text !filter !merge !diff
+*.wcp -text
+app/src/main/assets/dependencies/*.zip -text
+
+# Preserve patch context and the upstream font license texts verbatim.
+app/src/consoleUi/integration.patch -whitespace
+app/src/consoleUi/res/raw/ofl_*.txt -whitespace

@@ -1,0 +1,85 @@
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+.kotlin/
+
+# Private APK signing material stays outside the repository.
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore-password*.txt
+
+*.apk
+*.apks
+*.aab
+
+app/src/main/assets/
+assets/
+# License shipped alongside the generated NDK shared C++ runtime.
+!app/src/driverRuntime/assets/
+!app/src/driverRuntime/assets/licenses/
+!app/src/driverRuntime/assets/licenses/libcxx-NOTICE.txt
+original.apk
+WXB-unsigned.apk
+WXB-patched-unsigned.apk
+WXB-patched-aligned.apk
+
+wxb/
+apktool.yml
+
+*.log
+.idea/
+
+# Runtime/config assets required to reproduce the WinXclipse APK. The large
+# runtime archives are already configured for Git LFS in .gitattributes.
+!app/src/main/assets/
+app/src/main/assets/*
+!app/src/main/assets/fexcore_env_vars.json
+!app/src/main/assets/licenses/
+app/src/main/assets/licenses/*
+!app/src/main/assets/licenses/winlator-mali.txt
+!app/src/main/assets/dependencies/
+app/src/main/assets/dependencies/*
+!app/src/main/assets/dependencies/vulkanrt-1.3.283.0.zip
+!app/src/main/assets/layers.tzst
+!app/src/main/assets/graphics_driver/
+app/src/main/assets/graphics_driver/*
+!app/src/main/assets/graphics_driver/leegao_bcn.tzst
+!app/src/main/assets/graphics_driver/leegao_bcn_july13.tzst
+!app/src/main/assets/graphics_driver/leegao_bcn_transcode.tzst
+!app/src/main/assets/graphics_driver/wrapper-default.tzst
+!app/src/main/assets/graphics_driver/wrapper-transcode.tzst
+!app/src/main/assets/contents/
+app/src/main/assets/contents/*
+!app/src/main/assets/contents/Box64-0.4.3-260519-024717c.wcp
+!app/src/main/assets/contents/FEXCore-2608.wcp
+!app/src/main/assets/contents/Box64-0.4.5-415416f2b-Bionic.wcp
+!app/src/main/assets/contents/FEXCore-2610.wcp
+!app/src/main/assets/dxwrapper/
+app/src/main/assets/dxwrapper/*
+# Default DXVK/D8VK payloads referenced by DefaultVersion.java — a fresh clone
+# must contain them or first boot has no DX renderer.
+!app/src/main/assets/dxwrapper/d8vk-1.0.txz
+!app/src/main/assets/dxwrapper/dxvk-1.10.1.tzst
+!app/src/main/assets/dxwrapper/dxvk-1.10.3-arm64ec-async.txz
+!app/src/main/assets/dxwrapper/dxvk-async-1.10.3.txz
+!app/src/main/assets/inputcontrols/
+app/src/main/assets/inputcontrols/*
+!app/src/main/assets/inputcontrols/profiles/
+app/src/main/assets/inputcontrols/profiles/*
+!app/src/main/assets/inputcontrols/profiles/controls-4.icp
+!app/src/main/assets/inputcontrols/profiles/controls-1001.icp
+!app/src/main/assets/inputcontrols/profiles/controls-1002.icp
+!app/src/main/assets/inputcontrols/profiles/controls-1003.icp
+
+app/src/main/cpp/jniLibs/
+
+app/assets-removed/
+__pycache__/
+
+# Los trae la compilación (ver componentes.sha256).
+app/src/main/assets/imagefs.tzst
+app/src/main/assets/proton-9.0-arm64ec.tzst
