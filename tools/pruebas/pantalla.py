@@ -15,10 +15,23 @@ def foto(nombre):
     open(f"{SALIDA}/{nombre}.png", "wb").write(adb("exec-out", "screencap", "-p", bytes_=True))
     print("captura", nombre, flush=True)
 
-def nodos():
+def _nodos():
     adb("shell", "uiautomator dump /sdcard/v.xml", bien=False)
     try: return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/v.xml")).iter("node"))
     except ET.ParseError: return []
+
+def nodos():
+    """Como _nodos, pero cierra antes los avisos de otras apps del simulador."""
+    n = _nodos()
+    for _ in range(3):
+        t = [x.get("text", "") for x in n]
+        ajeno = [x for x in t if re.search(r"isn.t responding", x) and not re.search("Juegos PC", x)]
+        espera = [x for x in n if x.get("text") == "Wait"]
+        if not ajeno or not espera: break
+        print("aviso ajeno:", ajeno[0], flush=True)
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", espera[0].get("bounds")))
+        adb("shell", f"input tap {(x1+x2)//2} {(y1+y2)//2}"); time.sleep(3); n = _nodos()
+    return n
 
 def tocar(patron, espera=30, exigir=True):
     fin = time.time() + espera
