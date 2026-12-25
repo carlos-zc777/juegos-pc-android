@@ -64,6 +64,7 @@ app/src/main/assets/dxwrapper/*
 # must contain them or first boot has no DX renderer.
 !app/src/main/assets/dxwrapper/d8vk-1.0.txz
 !app/src/main/assets/dxwrapper/dxvk-1.10.1.tzst
+!app/src/main/assets/dxwrapper/dxvk-2.6.2-arm64ec-gplasync.txz
 !app/src/main/assets/dxwrapper/dxvk-1.10.3-arm64ec-async.txz
 !app/src/main/assets/dxwrapper/dxvk-async-1.10.3.txz
 !app/src/main/assets/inputcontrols/

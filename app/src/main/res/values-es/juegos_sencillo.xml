@@ -55,11 +55,17 @@
     <string name="buscar_fps_ayuda">Juega normal unos 5 minutos, mejor en la misma pista o zona. La app irá probando cómo repartir el juego en el procesador y se quedará con lo que vaya mejor. Puede que los FPS suban y bajen mientras prueba.</string>
     <string name="busqueda_falta">Faltó tiempo para comparar. La próxima vez que lo abras seguirá buscando: juega unos 5 minutos seguidos.</string>
     <string name="busqueda_fallo">Tu teléfono no dejó cambiar los núcleos. El juego sigue como antes.</string>
-    <string name="busqueda_igual">Probé las tres formas y ninguna mejora lo que ya tenías: %1$d FPS. Lo dejo como estaba.</string>
+    <string name="busqueda_igual">Lo comparé y nada mejora con claridad lo que ya tenías: %1$d FPS. Lo dejo como estaba.</string>
     <string name="busqueda_mejora">¡Encontré algo mejor! De %1$d a %2$d FPS de media. Ya quedó guardado para este juego.</string>
-    <string name="buscar_fps_unity">Vamos a hacer 4 partidas cortas, de unos 2 minutos cada una, en la misma pista o zona. En cada una la app abre el juego de otra manera, y al final se queda con la más rápida. Te aviso en pantalla cuando ya puedas salir.</string>
+    <string name="buscar_fps_unity">Este juego está hecho con Unity, que permite probar algo más. Vamos a hacer 4 partidas de unos 3 minutos, en la misma pista o zona. En cada una la app abre el juego de otra manera, y al final se queda con la más rápida. Te aviso en pantalla cuando ya puedas salir.</string>
     <string name="prueba_basta">Ya tengo suficiente: puedes salir del juego para la siguiente prueba.</string>
-    <string name="prueba_corta">Esta partida fue muy corta y no alcanzó para medir. Repitamos la prueba %1$d de %2$d: juega unos 2 minutos, hasta que te avise.</string>
+    <string name="prueba_corta">Esta partida no alcanzó para medir. Repitamos la prueba %1$d de %2$d: juega unos 3 minutos, hasta que te avise. Si el juego no abrió o se veía mal, dímelo y paso a lo siguiente.</string>
     <string name="prueba_lista">Prueba %1$d de %2$d lista: %3$d FPS. ¿Vamos con la siguiente?</string>
     <string name="seguir">Seguir</string>
+    <string name="buscar_fps_piezas">Vamos a hacer 2 partidas de unos 3 minutos, en la misma pista o zona. En la segunda la app usa un traductor de gráficos más nuevo, y al final se queda con el más rápido. Te aviso en pantalla cuando ya puedas salir.\n\nLa primera vez que uses el nuevo puede dar tirones al principio: es normal y no lo cuento.</string>
+    <string name="prueba_no_sirvio">En la prueba %1$d de %2$d el juego no funcionó bien, así que esa queda descartada. ¿Vamos con la siguiente?</string>
+    <string name="se_vio_mal">No abrió o se vio mal</string>
+    <string name="se_vio_bien">¿Se veía todo bien en la última partida?</string>
+    <string name="si_quedarmela">Sí, dejarlo así</string>
+    <string name="no_volver">No, volver a lo de antes</string>
 </resources>

@@ -5,16 +5,30 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Opciones de arranque que se comparan, una por partida, para juegos de Unity.
- * En algunos el hilo principal y el de imágenes se turnan en vez de trabajar a
- * la vez; estas cambian cómo se reparten y cómo esperan a la pantalla.
+ * Lo que se compara jugando, una opción por partida. La primera es siempre lo
+ * que ya había. No usa Android, así que se puede probar en cualquier lado.
  */
 public final class Opciones {
+    /** Una tanda de partidas. La letra es la que se guarda en el juego. */
+    enum Tanda {
+        /** El traductor de DirectX: vale para cualquier juego de DirectX 8 a 11. */
+        PIEZAS("P"),
+        /** Cómo reparte Unity su trabajo entre hilos y cómo espera a la pantalla. */
+        UNITY("U");
+
+        final String letra;
+        Tanda(String letra) { this.letra = letra; }
+        String[] opciones() { return this == PIEZAS ? DXVK : Opciones.UNITY; }
+        static Tanda de(String guardado) { return guardado.startsWith("U") ? UNITY : PIEZAS; }
+    }
+
+    static final String DXVK_NUEVO = "2.6.2-arm64ec-gplasync";
+    static final String[] DXVK = {"", DXVK_NUEVO};
     static final String[] UNITY = {"", "-force-gfx-jobs off", "-force-d3d11-bltblt-mode", "-force-gfx-jobs off -force-d3d11-bltblt-mode"};
     /** Medidas de 5 s que hacen falta para fiarse. */
     static final int MEDIDAS = 14;
-    /** Las primeras suelen ser el menú y las cargas. */
-    private static final int SOBRAN = 3;
+    /** El primer minuto es menú, cargas y sombreadores que se preparan por primera vez. */
+    static final int SOBRAN = 12;
     /** Cada partida es distinta: menos que esto puede ser casualidad. */
     private static final double MEJORA = 1.12;
 
@@ -38,6 +52,9 @@ public final class Opciones {
             if (resultados.get(i) > resultados.get(mejor) && resultados.get(i) >= resultados.get(0) * MEJORA) mejor = i;
         return mejor;
     }
+
+    /** Godot dibuja con OpenGL o Vulkan: cambiar el traductor de DirectX no le haría nada. */
+    static boolean usaDirectX(Motor motor) { return motor.tipo != Motor.Tipo.GODOT3 && motor.tipo != Motor.Tipo.GODOT4; }
 
     static List<Double> leer(String guardado) {
         List<Double> lista = new ArrayList<>();

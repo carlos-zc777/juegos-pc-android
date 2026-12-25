@@ -144,6 +144,25 @@ def jugar_falso():
             if boton in t.split(" | "): tocar(boton, 3, False)
     return "se acabó el tiempo"
 print("JUGAR:", jugar_falso())
+for boton in ("OK", "Got it"):
+    if boton in textos(): tocar(boton, 3, False)
+
+# Comparar el traductor de DirectX: aquí ningún juego abre, pero debe instalar el nuevo, descartarlo y volver.
+def comparar():
+    tocar("Muck"); tocar("Find more FPS|Buscar más FPS"); time.sleep(2); foto("16-comparar")
+    if not any("newer graphics translator" in t or "traductor de gráficos más nuevo" in t for t in textos()): return "no ofreció comparar el traductor"
+    tocar("Play|Jugar"); ini = time.time(); n = 0; vistas = set()
+    while time.time() - ini < 420:
+        time.sleep(4); viva("comparando"); t = " | ".join(x for x in textos() if x)
+        clave = re.sub(r"\d+", "#", t)
+        if clave not in vistas and n < 15: vistas.add(clave); n += 1; foto(f"17-comparar-{n:02d}"); print(round(time.time() - ini), "s:", t[:300], flush=True)
+        if re.search("nothing clearly beats|nada mejora con claridad", t): return "terminó"
+        if re.search("Go on with the next one|Vamos con la siguiente", t): tocar("Continue|Seguir", 5, False)
+        for boton in ("OK", "Got it"):
+            if boton in t.split(" | "): tocar(boton, 3, False)
+    return "se acabó el tiempo"
+print("COMPARAR:", comparar())
+puestos = adb("logcat", "-d", "-s", "DXWrapperExtraction", bien=False); print("INSTALADOS:", re.findall(r"Installed (\S+)", puestos or ""))
 os.makedirs(f"{SALIDA}/informes", exist_ok=True)
 print(adb("shell", "ls -l '/sdcard/Download/Juegos PC/informes'", bien=False))
 adb("pull", "/sdcard/Download/Juegos PC/informes", SALIDA, bien=False)

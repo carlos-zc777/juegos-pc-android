@@ -132,18 +132,44 @@ public final class Sesion {
             if (!fallo.isEmpty()) medidas.add("No se pudo repartir: " + fallo);
             datos(c).edit().putBoolean("abierta", false).putBoolean("sola", sola).putBoolean("preparando", sola && lanzada == 0).putInt("segundos", segundos).putInt("fps", fps).commit();
             // El informe debe decir con qué se jugó, no lo que se prepara para la próxima.
-            try { if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas, medidas); }
+            try { if (juego != null) informe(c, juego, abrio, sola, razon, segundos, fps, procesos, lineas, medidas); }
             catch (Exception error) { Log.w(TAG, "No se pudo escribir el informe", error); }
             if (opcion >= 0) {
                 String hallazgo = Ajustes.guardarOpcion(juego, mediana, sola && segundos < 60);
-                List<Double> lista = Opciones.leer(juego.getExtra("resultadosSencillo").replaceFirst("^>", ""));
-                if (hallazgo.startsWith("OPCION") && !lista.isEmpty())
-                    resultado.putInt("fpsAntes", (int) Math.round(lista.get(0))).putInt("fpsDespues", (int) Math.round(lista.get(Opciones.mejor(lista))));
+                int[] cambio = Ajustes.antesYDespues(juego);
+                if (hallazgo.startsWith("OPCION")) resultado.putInt("fpsAntes", cambio[0]).putInt("fpsDespues", cambio[1]);
                 resultado.putString("hallazgo", hallazgo).commit();
             }
         }
         catch (Exception error) { Log.w(TAG, "No se pudo guardar cómo terminó la partida", error); }
         finally { viva = false; }
+    }
+
+    /**
+     * Mientras se compara, DXVK cuenta en un archivo con qué arrancó o por qué no pudo.
+     * Devuelve la carpeta, ya vacía, o null si no se está comparando.
+     */
+    public static File diarioDxvk(Context c, Shortcut juego) {
+        if (juego == null || Ajustes.opcion(juego) < 0) return null;
+        File carpeta = new File(c.getCacheDir(), "dxvk");
+        File[] viejos = carpeta.listFiles();
+        if (viejos != null) for (File viejo : viejos) viejo.delete();
+        return carpeta.isDirectory() || carpeta.mkdirs() ? carpeta : null;
+    }
+
+    private static void copiarDiarioDxvk(Context c, StringBuilder t) {
+        File[] diarios = new File(c.getCacheDir(), "dxvk").listFiles((d, n) -> n.endsWith(".log"));
+        if (diarios == null || diarios.length == 0) { t.append("\nDXVK no escribió su diario.\n"); return; }
+        java.util.Arrays.sort(diarios);
+        for (File diario : diarios) {
+            t.append("\nDiario de DXVK ").append(diario.getName()).append(":\n");
+            try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(diario, "r")) {
+                byte[] datos = new byte[(int) Math.min(9000, f.length())];
+                f.readFully(datos);
+                t.append(new String(datos, StandardCharsets.UTF_8)).append('\n');
+            }
+            catch (java.io.IOException error) { t.append("No se pudo leer: ").append(error.getMessage()).append('\n'); }
+        }
     }
 
     /** Lo entrega una sola vez; null si no hay nada nuevo o el juego sigue abierto. */
@@ -171,7 +197,7 @@ public final class Sesion {
         return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), CARPETA);
     }
 
-    private static void informe(Shortcut juego, boolean abrio, boolean sola, String razon, int segundos, int fps, List<String> procesos, List<String> lineas, List<String> medidas) throws Exception {
+    private static void informe(Context c, Shortcut juego, boolean abrio, boolean sola, String razon, int segundos, int fps, List<String> procesos, List<String> lineas, List<String> medidas) throws Exception {
         File carpeta = new File(carpeta(), "informes");
         if (!carpeta.isDirectory() && !carpeta.mkdirs()) return;
         int intento = Ajustes.intento(juego);
@@ -197,6 +223,10 @@ public final class Sesion {
                 .append("\n  dxwrapperConfig = ").append(juego.container.getDXWrapperConfig())
                 .append("\n  wine = ").append(juego.container.getWineVersion()).append("\n\nMedidas (100% es un núcleo entero; @ es el núcleo):\n");
         for (String fila : medidas) t.append(fila).append('\n');
+        if (Ajustes.opcion(juego) >= 0) {
+            t.append("Comparando ").append(Ajustes.tanda(juego)).append(", prueba ").append(Ajustes.opcion(juego) + 1).append('\n');
+            copiarDiarioDxvk(c, t);
+        }
         t.append("\nProcesos al terminar:\n");
         for (String proceso : procesos) t.append("  ").append(proceso).append('\n');
         t.append("\nÚltimos mensajes:\n");

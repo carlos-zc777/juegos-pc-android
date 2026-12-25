@@ -5471,6 +5471,11 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
         DXVKConfigDialog.setEnvVars(this, dxwrapperConfig, envVars, containerRoot,
                 effectiveVramCapMb, shortcutConf, wineLogDirectory,
                 rageSmallPool, gameDirDxvkConf);
+        File diario = wineLogDirectory != null ? null : com.winlator.cmod.sencillo.Sesion.diarioDxvk(this, shortcut);
+        if (diario != null) {
+            envVars.put("DXVK_LOG_LEVEL", "info");
+            envVars.put("DXVK_LOG_PATH", diario.getAbsolutePath());
+        }
     }
 
     private void copyFile(File sourceFile, File destFile) throws IOException {
@@ -5698,6 +5703,8 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
             if (dxvkEntry.startsWith("dxvk-")) {
                 stageDXWrapperFiles(dxvkEntry, stage);
                 GraphicsWrapperFiles.requireDxvk(stage, wineInfo.isWin64());
+                // DXVK 2.x ya no trae estas dos: sin esto quedarían las de la versión anterior.
+                if (!new File(stage, "system32/d3d10.dll").isFile()) stageOriginalDlls(stage, removals, "d3d10.dll", "d3d10_1.dll");
                 if (vkd3dEntry != null) {
                     stageDXWrapperFiles(vkd3dEntry, stage);
                     GraphicsWrapperFiles.require(stage, "system32", wineInfo.isWin64(), "d3d12.dll");
@@ -5708,6 +5715,7 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
                         "d3d12.dll", "d3d12core.dll", "d3d8.dll", "d3d9.dll", "dxgi.dll");
             } else throw new IOException("Unsupported DX wrapper: " + dxvkEntry);
             GraphicsWrapperFiles.install(stage, wrapperWindows(), removals, wineInfo.isWin64());
+            Log.i("DXWrapperExtraction", "Installed " + dxvkEntry);
         } catch (IOException error) { throw wrapperFailure(dxvkEntry, error); }
         finally { cleanupWrapperStage(stage); }
     }

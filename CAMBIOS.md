@@ -23,3 +23,6 @@ Base: WinXclipse 0.9.6, commit `cb50f19e7a83867a6678de96fa36c831d76c6045` (2026-
 - Versión 0.5. "Buscar más FPS": durante una partida se turna tres repartos del juego entre los núcleos del procesador, compara los FPS y guarda el mejor para ese juego. Si ninguno mejora de verdad, no cambia nada.
 - Las sesiones que mueren al arrancar se cierran solas. WineD3D ya no está entre las configuraciones que se prueban: con el compositor Vulkan no muestra imagen.
 - Versión 0.6. En juegos de Unity, "Buscar más FPS" compara opciones de arranque del propio motor (una por partida corta) y guarda la más rápida para ese juego.
+- Versión 0.7. Añadido DXVK 2.6.2 (gplasync, ARM64EC), tomado sin modificar de `Dxvk-2.6.2-arm64ec-gplasync.wcp` del catálogo de WinXclipse (SHA-256 `a1717c927765564820d1ecf9d2a222f8ba83aae011b02603b0a4670a7bbc97ac`) y vuelto a comprimir. DXVK es de Philip Rebohle y colaboradores (licencia zlib); parche gplasync de Ph42oN. El 1.10.3 que se usa por defecto parece compilado sin optimizar.
+- "Buscar más FPS" empieza ahora por lo general: compara los dos DXVK en cualquier juego de DirectX 8 a 11. Después, lo propio de Unity y los núcleos. Si algo va más rápido pregunta si se veía bien antes de guardarlo.
+- Al pasar a DXVK 2.x se reponen `d3d10.dll` y `d3d10_1.dll` de Wine, que esa versión ya no trae.

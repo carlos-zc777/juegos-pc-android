@@ -55,11 +55,17 @@
     <string name="buscar_fps_ayuda">Play normally for about 5 minutes, ideally on the same track or area. The app will try different ways to spread the game over the processor and keep the best one. FPS may go up and down meanwhile.</string>
     <string name="busqueda_falta">There was not enough time to compare. It will keep looking next time: play about 5 minutes in a row.</string>
     <string name="busqueda_fallo">Your phone did not allow changing the cores. The game stays as it was.</string>
-    <string name="busqueda_igual">I tried the three ways and none beats what you had: %1$d FPS. Left as it was.</string>
+    <string name="busqueda_igual">I compared and nothing clearly beats what you had: %1$d FPS. Left as it was.</string>
     <string name="busqueda_mejora">Found something better! From %1$d to %2$d FPS on average. Saved for this game.</string>
-    <string name="buscar_fps_unity">We will do 4 short sessions, about 2 minutes each, on the same track or area. Each time the app opens the game in a different way, and in the end it keeps the fastest. A message will tell you when you can leave.</string>
+    <string name="buscar_fps_unity">This game is made with Unity, which allows trying something else. We will play 4 sessions of about 3 minutes, on the same track or area. Each time the app opens the game in a different way, and in the end it keeps the fastest. A message will tell you when you can leave.</string>
     <string name="prueba_basta">That is enough: you can leave the game for the next test.</string>
-    <string name="prueba_corta">That session was too short to measure. Let us repeat test %1$d of %2$d: play about 2 minutes, until the message appears.</string>
+    <string name="prueba_corta">That session was not enough to measure. Let us repeat test %1$d of %2$d: play about 3 minutes, until the message appears. If the game did not open or looked wrong, tell me and I will move on.</string>
     <string name="prueba_lista">Test %1$d of %2$d done: %3$d FPS. Go on with the next one?</string>
     <string name="seguir">Continue</string>
+    <string name="buscar_fps_piezas">We will play 2 sessions of about 3 minutes, on the same track or area. In the second one the app uses a newer graphics translator, and in the end it keeps the fastest. A message will tell you when you can leave.\n\nThe first time with the new one it may stutter at the beginning: that is normal and not counted.</string>
+    <string name="prueba_no_sirvio">In test %1$d of %2$d the game did not work well, so that one is discarded. Go on with the next one?</string>
+    <string name="se_vio_mal">Did not open or looked wrong</string>
+    <string name="se_vio_bien">Did everything look right in the last session?</string>
+    <string name="si_quedarmela">Yes, keep it</string>
+    <string name="no_volver">No, go back</string>
 </resources>

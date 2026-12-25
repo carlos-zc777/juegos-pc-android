@@ -185,6 +185,8 @@ public class MisJuegosFragment extends Fragment {
             contarBusqueda(juego, fin);
             return;
         }
+        // La app entera se cerró a mitad de una prueba: que la persona diga si se repite.
+        if (Ajustes.opcion(juego) >= 0) { seguirOpciones(juego, fin); return; }
         if (Ajustes.funciona(juego)) return;
         if (!fin.golpe && fin.segundos >= SUFICIENTE) { Ajustes.marcarQueFunciona(juego, true); return; }
         if (!fin.golpe && fin.sola && fin.segundos < MUY_PRONTO) {
@@ -197,35 +199,59 @@ public class MisJuegosFragment extends Fragment {
 
     private void contarBusqueda(Shortcut juego, Sesion.Fin fin) {
         if (Ajustes.opcion(juego) >= 0) { seguirOpciones(juego, fin); return; }
-        String texto = fin.hallazgo.startsWith("OPCION") ? fin.fpsDespues > fin.fpsAntes ? getString(R.string.busqueda_mejora, fin.fpsAntes, fin.fpsDespues) : getString(R.string.busqueda_igual, fin.fpsAntes)
-                : fin.hallazgo.equals("FALTA") ? getString(R.string.busqueda_falta)
+        boolean mejor = !fin.hallazgo.equals("OPCION:0") && !fin.hallazgo.equals(Reparto.Forma.NORMAL.name());
+        String texto = fin.hallazgo.equals("FALTA") ? getString(R.string.busqueda_falta)
                 : fin.hallazgo.equals("FALLO") ? getString(R.string.busqueda_fallo)
-                : fin.hallazgo.equals(Reparto.Forma.NORMAL.name()) ? getString(R.string.busqueda_igual, fin.fpsAntes)
-                : getString(R.string.busqueda_mejora, fin.fpsAntes, fin.fpsDespues);
-        new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(texto).setPositiveButton(android.R.string.ok, null).show();
+                : mejor ? getString(R.string.busqueda_mejora, fin.fpsAntes, fin.fpsDespues)
+                : getString(R.string.busqueda_igual, fin.fpsAntes);
+        AlertDialog.Builder aviso = new AlertDialog.Builder(requireActivity()).setTitle(juego.name);
+        if (mejor && fin.hallazgo.startsWith("OPCION"))
+            // La app mide la velocidad, pero solo la persona sabe si se veía bien.
+            aviso.setMessage(texto + "\n\n" + getString(R.string.se_vio_bien)).setCancelable(false)
+                    .setPositiveButton(R.string.si_quedarmela, null)
+                    .setNegativeButton(R.string.no_volver, (d, i) -> guardar(() -> Ajustes.descartar(juego)));
+        else aviso.setMessage(texto).setPositiveButton(android.R.string.ok, null);
+        aviso.show();
     }
 
     private void seguirOpciones(Shortcut juego, Sesion.Fin fin) {
-        int total = Opciones.UNITY.length;
-        String texto = fin.hallazgo.equals("FALTA") ? getString(R.string.prueba_corta, fin.opcion + 1, total)
+        int total = Ajustes.tanda(juego).opciones().length;
+        boolean falta = !fin.hallazgo.startsWith("SIGUE");
+        String texto = falta ? getString(R.string.prueba_corta, Ajustes.opcion(juego) + 1, total)
+                : fin.fpsOpcion == 0 ? getString(R.string.prueba_no_sirvio, fin.opcion + 1, total)
                 : getString(R.string.prueba_lista, fin.opcion + 1, total, fin.fpsOpcion);
-        new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(texto)
-                .setPositiveButton(R.string.seguir, (d, i) -> jugar(juego)).setNegativeButton(R.string.ahora_no, null).show();
+        AlertDialog.Builder aviso = new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(texto)
+                .setPositiveButton(R.string.seguir, (d, i) -> jugar(juego)).setNegativeButton(R.string.ahora_no, null);
+        if (falta) aviso.setNeutralButton(R.string.se_vio_mal, (d, i) -> noSirvio(juego));
+        aviso.show();
+    }
+
+    /** Con esta opción no abrió o se veía mal: cuenta como cero y se pasa a la siguiente. */
+    private void noSirvio(Shortcut juego) {
+        TRABAJO.execute(() -> {
+            Sesion.Fin fin = new Sesion.Fin();
+            fin.opcion = Ajustes.opcion(juego);
+            fin.hallazgo = Ajustes.guardarOpcion(juego, 0, true);
+            int[] cambio = Ajustes.antesYDespues(juego);
+            fin.fpsAntes = cambio[0];
+            fin.fpsDespues = cambio[1];
+            principal.post(() -> { if (isAdded()) contarBusqueda(juego, fin); });
+        });
     }
 
     private void buscarFps(Shortcut juego) {
         TRABAJO.execute(() -> {
-            File exe = juego.resolveExecutableFile();
-            boolean unity = exe != null && Motor.de(exe).tipo == Motor.Tipo.UNITY;
-            principal.post(() -> { if (isAdded()) explicarBusqueda(juego, unity); });
+            Opciones.Tanda tanda = Ajustes.siguienteTanda(juego);
+            principal.post(() -> { if (isAdded()) explicarBusqueda(juego, tanda); });
         });
     }
 
-    private void explicarBusqueda(Shortcut juego, boolean unity) {
-        new AlertDialog.Builder(requireActivity()).setTitle(R.string.buscar_fps).setMessage(unity ? R.string.buscar_fps_unity : R.string.buscar_fps_ayuda)
+    private void explicarBusqueda(Shortcut juego, Opciones.Tanda tanda) {
+        int ayuda = tanda == Opciones.Tanda.PIEZAS ? R.string.buscar_fps_piezas : tanda == Opciones.Tanda.UNITY ? R.string.buscar_fps_unity : R.string.buscar_fps_ayuda;
+        new AlertDialog.Builder(requireActivity()).setTitle(R.string.buscar_fps).setMessage(ayuda)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.jugar, (d, i) -> TRABAJO.execute(() -> {
-                    boolean listo = Ajustes.opcion(juego) >= 0 || Ajustes.pedirOpciones(juego) || Ajustes.pedirBusqueda(juego);
+                    boolean listo = Ajustes.pedirTanda(juego, tanda);
                     principal.post(() -> { if (isAdded()) { if (listo) jugar(juego); else aviso(R.string.ajustes_no_guardados); } });
                 })).show();
     }
