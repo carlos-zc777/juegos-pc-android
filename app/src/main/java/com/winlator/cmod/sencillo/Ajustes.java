@@ -38,6 +38,25 @@ public final class Ajustes {
         return juego.saveData();
     }
 
+    /** "es_.UTF-8" no existe: sin país, los programas pierden acentos y formatos. */
+    public static String region(String idioma) {
+        if (idioma == null || !idioma.matches("[a-z]{2,3}_\\..*")) return idioma;
+        String lengua = idioma.substring(0, idioma.indexOf('_'));
+        String pais = lengua.equals("en") ? "US" : lengua.equals("pt") ? "BR" : lengua.equals("zh") ? "CN" : lengua.toUpperCase(java.util.Locale.ROOT);
+        return lengua + "_" + pais + idioma.substring(idioma.indexOf('.'));
+    }
+
+    /**
+     * Una versión nueva puede arreglar lo que fallaba: los juegos que quedaron en
+     * otra configuración sin que nadie confirmara que servía vuelven a la recomendada.
+     */
+    static void alActualizar(android.content.Context app, List<Shortcut> juegos) {
+        android.content.SharedPreferences datos = app.getSharedPreferences("mis_juegos_version", android.content.Context.MODE_PRIVATE);
+        if (datos.getInt("version", 0) == com.winlator.cmod.BuildConfig.VERSION_CODE) return;
+        for (Shortcut juego : juegos) if (!juego.getExtra("modoSencillo").isEmpty() && !funciona(juego)) aplicar(juego, Modo.de(juego), 0);
+        datos.edit().putInt("version", com.winlator.cmod.BuildConfig.VERSION_CODE).apply();
+    }
+
     /** Lee el .exe: no llamar desde el hilo de la pantalla. */
     public static List<Map<String, String>> plan(Shortcut juego) {
         File exe = juego.resolveExecutableFile();

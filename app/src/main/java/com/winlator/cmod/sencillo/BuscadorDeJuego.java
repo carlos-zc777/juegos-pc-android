@@ -115,7 +115,7 @@ public final class BuscadorDeJuego {
     /** "Hollow.Knight_v1.5" queda "Hollow Knight": sirve de título y para buscar la portada. */
     public static String titulo(File carpeta, File exe) {
         String base = carpeta.getName();
-        if (simple(base).matches("(game|games|juego|juegos|bin|win64|win32|x64|x86|download|downloads)?")) {
+        if (simple(base).matches("(game|games|juego|juegos|bin|gamedata|build|builds|release|win|windows|win64|win32|windows64|windows32|x64|x86|x8664|pc|download|downloads)?")) {
             base = exe.getName().substring(0, exe.getName().length() - 4);
         }
         String limpio = base.replaceAll("[\\[(].*?[\\])]", " ")

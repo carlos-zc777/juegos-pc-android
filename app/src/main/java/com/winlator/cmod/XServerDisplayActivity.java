@@ -315,6 +315,8 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
                 if (name.equals("start.exe")) startSeen = true;
                 if (!isBaseWineProcess(name)) hasApplication = true;
             }
+            // A game that keeps drawing is running, whatever its process is called.
+            if (com.winlator.cmod.sencillo.Sesion.dibujando()) hasApplication = true;
             if (startSeen) sawStartExe = true;
             long now = android.os.SystemClock.elapsedRealtime();
             if (hasApplication) {
@@ -1444,7 +1446,8 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
         if (environment != null) environment.stopEnvironmentComponents();
         if (winHandler != null) winHandler.stop();
         if (wineRequestHandler != null) wineRequestHandler.stop();
-        ProcessHelper.terminateAllWineProcesses();
+        // Some winedevice.exe ignore SIGTERM and used to pile up after every game.
+        ProcessHelper.endAllWineProcesses();
         ProcessHelper.stopDiagnosticLogs();
     }
 
@@ -2296,7 +2299,8 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
     private void setupXEnvironment() throws PackageManager.NameNotFoundException {
 
         // Set environment variables
-        envVars.put("LC_ALL", lc_all);
+        // A phone language without a region gives "es_.UTF-8", which is not a valid locale.
+        envVars.put("LC_ALL", com.winlator.cmod.sencillo.Ajustes.region(lc_all));
         envVars.put("MESA_DEBUG", "silent");
         envVars.put("MESA_NO_ERROR", "1");
         envVars.put("WINEPREFIX", imageFs.wineprefix);

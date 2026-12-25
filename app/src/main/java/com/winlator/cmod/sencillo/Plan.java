@@ -32,7 +32,6 @@ public final class Plan {
         compatible.put("fexcorePreset", "COMPATIBILITY");
         compatible.put("wincomponents", COMPONENTES);
         if (ddraw) compatible.put("ddrawrapper", "cnc-ddraw");
-        if (motor.tipo == Motor.Tipo.UNITY) compatible.put("execArgs", "-force-d3d11");
         if (motor.tipo == Motor.Tipo.GODOT4) compatible.put("execArgs", "--rendering-method mobile");
         if (motor.tipo == Motor.Tipo.GODOT3) compatible.put("execArgs", "--video-driver GLES2");
         lista.add(compatible);
@@ -40,7 +39,7 @@ public final class Plan {
         Map<String, String> otro = new LinkedHashMap<>(compatible);
         if (motor.tipo == Motor.Tipo.GODOT4) otro.put("execArgs", "--rendering-driver opengl3");
         else otro.put("dxwrapperConfig", conVersion(dxvk, OTRO_DXVK));
-        if (motor.tipo == Motor.Tipo.UNITY) otro.put("execArgs", "-force-d3d11 -force-gfx-direct");
+        if (motor.tipo == Motor.Tipo.UNITY) otro.put("execArgs", "-force-gfx-direct");
         if (ddraw) otro.put("ddrawrapper", "dd7to9");
         // Godot 3 no usa DirectX: cambiar DXVK no le haría nada.
         if (motor.tipo != Motor.Tipo.GODOT3) lista.add(otro);

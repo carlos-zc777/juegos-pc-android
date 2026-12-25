@@ -25,7 +25,7 @@ jobs:
       - name: Pruebas rápidas (motor del juego y configuraciones)
         run: |
           set -euo pipefail
-          javac -encoding UTF-8 -d /tmp/pruebas app/src/main/java/com/winlator/cmod/sencillo/{Motor,Plan}.java tools/pruebas/PruebaMotor.java
+          javac -encoding UTF-8 -d /tmp/pruebas app/src/main/java/com/winlator/cmod/sencillo/{Motor,Plan,Procesos,BuscadorDeJuego}.java tools/pruebas/PruebaMotor.java
           java -cp /tmp/pruebas com.winlator.cmod.sencillo.PruebaMotor | tee /tmp/r.txt; grep -q "TODO BIEN" /tmp/r.txt
       - name: Componentes grandes (guardados)
         id: componentes

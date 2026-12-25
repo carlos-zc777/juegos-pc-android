@@ -16,6 +16,16 @@ public class PruebaMotor {
     ok("exe que no existe: bits",Motor.de(new File("/no/x.exe")).bits,0);
     ok("version",Plan.conVersion("version=1.10.3-arm64ec-async,framerate=0,async=1","async-1.10.3"),"version=async-1.10.3,framerate=0,async=1");
     ok("version en medio",Plan.conVersion("a=1,version=2,vkd3dVersion=none","9"),"version=9,a=1,vkd3dVersion=none"); ok("version vacia",Plan.conVersion("","9"),"version=9");
+    ok("nombre cortado",Procesos.esDeWine("3DPlatformer.ex","E:\\Juegos PC\\3DPlatformer.exe\0",""),true);
+    ok("nombre cortado entero",Procesos.nombre("3DPlatformer.ex","E:\\Juegos PC\\3DPlatformer.exe\0-x\0"),"3DPlatformer.exe");
+    ok("nombre cambiado por el juego",Procesos.nombre("UnityMain","C:/a b/Mi Juego Largo.exe\0"),"Mi Juego Largo.exe");
+    ok("solo por el binario",Procesos.esDeWine("Main","","/data/x/opt/proton/bin/wine-preloader"),true);
+    ok("nombre corto",Procesos.nombre("Dolphin-32.exe","otra cosa"),"Dolphin-32.exe");
+    ok("winemenubuilder",Procesos.nombre("winemenubuilder","C:\\windows\\system32\\winemenubuilder.exe\0"),"winemenubuilder.exe");
+    ok("wineserver",Procesos.nombre("wineserver","/data/x/bin/wineserver\0"),"wineserver");
+    ok("no es de Wine",Procesos.esDeWine("libpulseaudio.s","/data/x/pulseaudio/libpulseaudio.so\0","/data/x/pulseaudio/libpulseaudio.so")||Procesos.esDeWine("sh","sh\0-c\0abrir juego.exe\0","/system/bin/sh"),false);
+    ok("título de carpeta Windows",BuscadorDeJuego.titulo(new File("/d/Windows"),new File("/d/Windows/3DPlatformer.exe")),"3DPlatformer");
+    ok("título normal",BuscadorDeJuego.titulo(new File("/d/Hollow.Knight_v1.5"),new File("/d/x/hk.exe")),"Hollow Knight");
     for(String f:a){Motor m=Motor.de(new File(f)); System.out.println(new File(f).getName()+" -> "+m.tipo+" "+m.bits+" "+m.dlls); int i=0; for(var p:Plan.para(m,"version=1.10.3-arm64ec-async,framerate=0")) System.out.println("   "+(i++)+" "+p);}
     System.out.println(mal==0?"TODO BIEN":"FALLAN "+mal);
   }}

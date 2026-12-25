@@ -66,6 +66,18 @@ public abstract class ProcessHelper {
         }
     }
 
+    /** Like terminateAllWineProcesses, but whatever ignores the request is ended for good. */
+    public static void endAllWineProcesses() {
+        ArrayList<String> running = listRunningWineProcesses();
+        for (String process : running) terminateProcess(Integer.parseInt(process));
+        for (int wait = 0; wait < 10 && !running.isEmpty(); wait++) {
+            try { Thread.sleep(100); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); break; }
+            running.retainAll(listRunningWineProcesses());
+        }
+        for (String process : running) killProcess(Integer.parseInt(process));
+    }
+
     public static void pauseAllWineProcesses() {
         for (String process : listRunningWineProcesses()) {
             suspendProcess(Integer.parseInt(process));
@@ -418,34 +430,43 @@ public abstract class ProcessHelper {
     }
 
     public static ArrayList<String> listRunningWineProcesses(){
-        File proc = new File("/proc");
-        String[] filters = {"wine", "exe"};
-        String[] allPids;
-        ArrayList<String> filteredPids = new ArrayList<String>();
-        List<String> filterList = Arrays.asList(filters);
-        allPids = proc.list(new FilenameFilter(){
-            public boolean accept(File proc, String filename){
-                return new File(proc, filename).isDirectory() && filename.matches("[0-9]+");
-            }
-        });
-
+        ArrayList<String> filteredPids = new ArrayList<>();
+        String[] allPids = new File("/proc").list((proc, filename) -> filename.matches("[0-9]+"));
         if (allPids == null) return filteredPids;
-        for (String currentPid : allPids) {
-            String data = "";
-            try (FileInputStream fr = new FileInputStream(proc + "/" + currentPid + "/stat");
-                 BufferedReader br = new BufferedReader(new InputStreamReader(fr))) {
-                String line = br.readLine();
-                if (line != null) data = line;
-            }
-            catch (IOException ignored) {}
-            for (String filter : filterList) {
-                if (data.contains(filter)) {
-                    filteredPids.add(currentPid);
-                    break;
-                }
-            }
+        int own = Process.myPid();
+        for (String pid : allPids) {
+            if (pid.equals(String.valueOf(own))) continue;
+            String stat = readStat(pid);
+            // A zombie has already ended; it only waits to be reaped.
+            if (stat.isEmpty() || stat.startsWith(" Z", stat.lastIndexOf(')') + 1)) continue;
+            String binary = "";
+            try { binary = android.system.Os.readlink("/proc/" + pid + "/exe"); }
+            catch (android.system.ErrnoException ignored) {}
+            if (com.winlator.cmod.sencillo.Procesos.esDeWine(shortName(stat), readCommandLine(pid), binary)) filteredPids.add(pid);
         }
         return filteredPids;
+    }
+
+    private static String readStat(String pid) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream("/proc/" + pid + "/stat")))) {
+            String line = reader.readLine();
+            return line == null ? "" : line;
+        }
+        catch (IOException ignored) { return ""; }
+    }
+
+    private static String shortName(String stat) {
+        int open = stat.indexOf('('), close = stat.lastIndexOf(')');
+        return open >= 0 && close > open + 1 ? stat.substring(open + 1, close).trim() : "";
+    }
+
+    private static String readCommandLine(String pid) {
+        try (FileInputStream input = new FileInputStream("/proc/" + pid + "/cmdline")) {
+            byte[] bytes = new byte[2048];
+            int length = input.read(bytes);
+            return length <= 0 ? "" : new String(bytes, 0, length, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        catch (IOException ignored) { return ""; }
     }
 
     /**
@@ -490,18 +511,6 @@ public abstract class ProcessHelper {
     }
 
     private static String readProcessName(String pid) {
-        File stat = new File("/proc/" + pid + "/stat");
-        try (FileInputStream input = new FileInputStream(stat);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(input))) {
-            String line = reader.readLine();
-            if (line == null) return "";
-            int open = line.indexOf('(');
-            int close = line.lastIndexOf(')');
-            return open >= 0 && close > open + 1
-                    ? line.substring(open + 1, close).trim() : "";
-        }
-        catch (IOException ignored) {
-            return "";
-        }
+        return com.winlator.cmod.sencillo.Procesos.nombre(shortName(readStat(pid)), readCommandLine(pid));
     }
 }

@@ -149,7 +149,10 @@ public class MisJuegosFragment extends Fragment {
         TRABAJO.execute(() -> {
             List<Shortcut> leidos = new ArrayList<>();
             try {
-                if (ImageFs.find(app).isValid()) leidos.addAll(new ContainerManager(app).loadShortcuts());
+                if (ImageFs.find(app).isValid()) {
+                    leidos.addAll(new ContainerManager(app).loadShortcuts());
+                    Ajustes.alActualizar(app, leidos);
+                }
             }
             catch (RuntimeException error) { Log.e(TAG, "No se pudo leer la lista", error); }
             principal.post(() -> {

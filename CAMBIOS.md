@@ -15,3 +15,7 @@ Base: WinXclipse 0.9.6, commit `cb50f19e7a83867a6678de96fa36c831d76c6045` (2026-
 - FPS de media de la última partida e informe local en `Descargas/Juegos PC/informes`.
 - Desactivada la publicación de configuraciones en el servidor de la comunidad de WinXclipse. El catálogo se puede seguir leyendo.
 - Ícono provisional propio.
+- Versión 0.3. Corregido un fallo que venía de la base: los juegos con nombre de programa largo (16 letras o más) no se reconocían entre los procesos y la sesión se cerraba a los 2 minutos aunque estuvieran corriendo. Tampoco se pausaban ni se cerraban con los demás.
+- Los procesos de Windows que ignoran la orden de cerrar ya no se acumulan entre partidas.
+- Idioma del sistema sin país ("es_.UTF-8") corregido al abrir un juego.
+- El informe incluye el diario propio de los juegos de Unity.

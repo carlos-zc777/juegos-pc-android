@@ -30,6 +30,8 @@ public final class Sesion {
     private static volatile boolean viva;
     private static volatile long lanzada;
     private static volatile long primero, ultimo, cuadros, parado;
+    private static volatile long marca, desde;
+    private static volatile boolean seguido;
 
     /** Lo que se sabe de la última partida. */
     public static final class Fin {
@@ -52,7 +54,8 @@ public final class Sesion {
         if (acceso == null || acceso.isEmpty()) return;
         viva = true;
         lanzada = 0;
-        primero = ultimo = cuadros = parado = 0;
+        primero = ultimo = cuadros = parado = marca = desde = 0;
+        seguido = false;
         datos(c).edit().clear().putString("acceso", acceso).putBoolean("abierta", true).commit();
     }
 
@@ -66,6 +69,17 @@ public final class Sesion {
         else if (ahora - ultimo > 2_000_000_000L) parado += ahora - ultimo;
         ultimo = ahora;
         cuadros++;
+    }
+
+    /** Hubo imágenes seguidas en los últimos segundos: el escritorio vacío casi no dibuja. */
+    public static boolean dibujando() {
+        long ahora = System.nanoTime();
+        if (ahora - marca > 3_000_000_000L) {
+            seguido = cuadros - desde >= 60;
+            desde = cuadros;
+            marca = ahora;
+        }
+        return seguido;
     }
 
     private static int fps() {
@@ -138,7 +152,38 @@ public final class Sesion {
         for (String proceso : procesos) t.append("  ").append(proceso).append('\n');
         t.append("\nÚltimos mensajes:\n");
         for (String linea : lineas.subList(Math.max(0, lineas.size() - 600), lineas.size())) t.append(linea).append('\n');
+        if (motor.tipo == Motor.Tipo.UNITY) diarioUnity(juego, t);
         File destino = new File(carpeta, juego.name + " - configuración " + (intento + 1) + ".txt");
         try (Writer salida = new OutputStreamWriter(new FileOutputStream(destino), StandardCharsets.UTF_8)) { salida.write(t.toString()); }
+    }
+
+    /** Unity escribe su propio diario dentro del Windows del contenedor: ahí dice por qué falló. */
+    private static void diarioUnity(Shortcut juego, StringBuilder t) {
+        File[] personas = new File(juego.container.getRootDir(), ".wine/drive_c/users").listFiles();
+        File diario = null;
+        if (personas != null) for (File persona : personas) {
+            File[] empresas = new File(persona, "AppData/LocalLow").listFiles();
+            if (empresas != null) for (File empresa : empresas) {
+                File[] titulos = empresa.listFiles();
+                if (titulos != null) for (File titulo : titulos) {
+                    File otro = new File(titulo, "Player.log");
+                    if (otro.isFile() && (diario == null || otro.lastModified() > diario.lastModified())) diario = otro;
+                }
+            }
+        }
+        if (diario == null) { t.append("\nEl juego no escribió su diario (Player.log).\n"); return; }
+        t.append("\nDiario del juego (").append(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date(diario.lastModified()))).append("):\n");
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(diario, "r")) {
+            byte[] datos = new byte[(int) Math.min(12000, f.length())];
+            f.readFully(datos);
+            t.append(new String(datos, StandardCharsets.UTF_8));
+            if (f.length() > 24000) {
+                t.append("\n[…]\n");
+                f.seek(f.length() - datos.length);
+                f.readFully(datos);
+                t.append(new String(datos, StandardCharsets.UTF_8));
+            }
+        }
+        catch (java.io.IOException error) { t.append("No se pudo leer: ").append(error.getMessage()).append('\n'); }
     }
 }
