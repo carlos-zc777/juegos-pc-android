@@ -19,3 +19,4 @@ Base: WinXclipse 0.9.6, commit `cb50f19e7a83867a6678de96fa36c831d76c6045` (2026-
 - Los procesos de Windows que ignoran la orden de cerrar ya no se acumulan entre partidas.
 - Idioma del sistema sin país ("es_.UTF-8") corregido al abrir un juego.
 - El informe incluye el diario propio de los juegos de Unity.
+- Versión 0.4. El informe anota cada 5 segundos FPS, uso de gráficos y procesador, temperatura y los hilos que más trabajan, y se guarda uno por partida (los 12 últimos de cada juego). Todo se queda en el teléfono.

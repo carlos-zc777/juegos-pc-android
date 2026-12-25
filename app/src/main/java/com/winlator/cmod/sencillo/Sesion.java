@@ -32,6 +32,7 @@ public final class Sesion {
     private static volatile long primero, ultimo, cuadros, parado;
     private static volatile long marca, desde;
     private static volatile boolean seguido;
+    private static volatile Medidor medidor;
 
     /** Lo que se sabe de la última partida. */
     public static final class Fin {
@@ -50,17 +51,25 @@ public final class Sesion {
 
     private static SharedPreferences datos(Context c) { return c.getApplicationContext().getSharedPreferences("mis_juegos", Context.MODE_PRIVATE); }
 
+    static long cuadros() { return cuadros; }
+
     public static void empezar(Context c, String acceso) {
         if (acceso == null || acceso.isEmpty()) return;
         viva = true;
         lanzada = 0;
         primero = ultimo = cuadros = parado = marca = desde = 0;
         seguido = false;
+        if (medidor != null) medidor.terminar();
+        medidor = new Medidor(c);
         datos(c).edit().clear().putString("acceso", acceso).putBoolean("abierta", true).commit();
     }
 
     /** El entorno ya está listo y se pidió abrir el .exe. */
-    public static void lanzar() { lanzada = SystemClock.elapsedRealtime(); }
+    public static void lanzar(Shortcut juego) {
+        lanzada = SystemClock.elapsedRealtime();
+        File exe = juego == null ? null : juego.resolveExecutableFile();
+        if (medidor != null && exe != null) medidor.programa(exe.getName());
+    }
 
     /** Un cuadro del juego. Lo llama un solo hilo; las pausas largas no cuentan. */
     public static void cuadro() {
@@ -97,8 +106,10 @@ public final class Sesion {
             long fin = quieta > 0 ? quieta : SystemClock.elapsedRealtime();
             int segundos = lanzada == 0 || !abrio ? 0 : (int) ((fin - lanzada) / 1000);
             int fps = fps();
+            List<String> medidas = medidor == null ? new java.util.ArrayList<>() : medidor.terminar();
+            medidor = null;
             datos(c).edit().putBoolean("abierta", false).putBoolean("sola", sola).putBoolean("preparando", sola && lanzada == 0).putInt("segundos", segundos).putInt("fps", fps).commit();
-            if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas);
+            if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas, medidas);
         }
         catch (Exception error) { Log.w(TAG, "No se pudo guardar cómo terminó la partida", error); }
         finally { viva = false; }
@@ -124,7 +135,7 @@ public final class Sesion {
         return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), CARPETA);
     }
 
-    private static void informe(Shortcut juego, boolean abrio, boolean sola, String razon, int segundos, int fps, List<String> procesos, List<String> lineas) throws Exception {
+    private static void informe(Shortcut juego, boolean abrio, boolean sola, String razon, int segundos, int fps, List<String> procesos, List<String> lineas, List<String> medidas) throws Exception {
         File carpeta = new File(carpeta(), "informes");
         if (!carpeta.isDirectory() && !carpeta.mkdirs()) return;
         int intento = Ajustes.intento(juego);
@@ -148,12 +159,20 @@ public final class Sesion {
         t.append("Ajustes comunes:\n  graphicsDriver = ").append(juego.container.getGraphicsDriver())
                 .append("\n  graphicsDriverConfig = ").append(juego.container.getGraphicsDriverConfig())
                 .append("\n  dxwrapperConfig = ").append(juego.container.getDXWrapperConfig())
-                .append("\n  wine = ").append(juego.container.getWineVersion()).append("\n\nProcesos al terminar:\n");
+                .append("\n  wine = ").append(juego.container.getWineVersion()).append("\n\nMedidas (100% es un núcleo entero; @ es el núcleo):\n");
+        for (String fila : medidas) t.append(fila).append('\n');
+        t.append("\nProcesos al terminar:\n");
         for (String proceso : procesos) t.append("  ").append(proceso).append('\n');
         t.append("\nÚltimos mensajes:\n");
         for (String linea : lineas.subList(Math.max(0, lineas.size() - 600), lineas.size())) t.append(linea).append('\n');
         if (motor.tipo == Motor.Tipo.UNITY) diarioUnity(juego, t);
-        File destino = new File(carpeta, juego.name + " - configuración " + (intento + 1) + ".txt");
+        // Uno por partida, para poder comparar; se guardan los 12 últimos de cada juego.
+        File destino = new File(carpeta, juego.name + " - " + new SimpleDateFormat("yyyy-MM-dd HH.mm.ss", Locale.US).format(new Date()) + ".txt");
+        File[] viejos = carpeta.listFiles((d, n) -> n.startsWith(juego.name + " - 2") && n.endsWith(".txt"));
+        if (viejos != null && viejos.length >= 12) {
+            java.util.Arrays.sort(viejos);
+            for (int i = 0; i <= viejos.length - 12; i++) viejos[i].delete();
+        }
         try (Writer salida = new OutputStreamWriter(new FileOutputStream(destino), StandardCharsets.UTF_8)) { salida.write(t.toString()); }
     }
 

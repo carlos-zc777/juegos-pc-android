@@ -2603,7 +2603,7 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
         launchedAsShortcut = shortcut != null
                 || (getIntent() != null && getIntent().hasExtra("shortcut_path"));
         shortcutLaunchMs = android.os.SystemClock.elapsedRealtime();
-        com.winlator.cmod.sencillo.Sesion.lanzar();
+        com.winlator.cmod.sencillo.Sesion.lanzar(shortcut);
         sawStartExe = false;
         if (launchedAsShortcut) {
             sawShortcutProcess = false;

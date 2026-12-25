@@ -26,6 +26,12 @@ public class PruebaMotor {
     ok("no es de Wine",Procesos.esDeWine("libpulseaudio.s","/data/x/pulseaudio/libpulseaudio.so\0","/data/x/pulseaudio/libpulseaudio.so")||Procesos.esDeWine("sh","sh\0-c\0abrir juego.exe\0","/system/bin/sh"),false);
     ok("título de carpeta Windows",BuscadorDeJuego.titulo(new File("/d/Windows"),new File("/d/Windows/3DPlatformer.exe")),"3DPlatformer");
     ok("título normal",BuscadorDeJuego.titulo(new File("/d/Hollow.Knight_v1.5"),new File("/d/x/hk.exe")),"Hollow Knight");
+    Path pr=Files.createTempDirectory("proc"); Files.createDirectories(pr.resolve("task/7")); Files.createDirectories(pr.resolve("task/8"));
+    String st=" S 1 1 1 0 -1 0 0 0 0 0 %d %d 0 0 20 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 17 %d 0 0 0 0 0";
+    Hilos h=new Hilos(100); Files.writeString(pr.resolve("task/7/stat"),"7 (Unity) Main)"+String.format(st,100,0,6)); Files.writeString(pr.resolve("task/8/stat"),"8 (b)"+String.format(st,5,5,1));
+    ok("hilos primera vez",h.medir(pr.toFile(),1_000_000_000L).size(),0);
+    Files.writeString(pr.resolve("task/7/stat"),"7 (Unity) Main)"+String.format(st,500,50,7)); Files.writeString(pr.resolve("task/8/stat"),"8 (b)"+String.format(st,30,30,1));
+    java.util.List<Hilos.Hilo> hh=h.medir(pr.toFile(),6_000_000_000L); ok("hilo que más trabaja",hh.get(0).nombre+" "+hh.get(0).uso+" "+hh.get(0).nucleo,"Unity) Main 90 7"); ok("suma de hilos",Hilos.suma(hh),100);
     for(String f:a){Motor m=Motor.de(new File(f)); System.out.println(new File(f).getName()+" -> "+m.tipo+" "+m.bits+" "+m.dlls); int i=0; for(var p:Plan.para(m,"version=1.10.3-arm64ec-async,framerate=0")) System.out.println("   "+(i++)+" "+p);}
     System.out.println(mal==0?"TODO BIEN":"FALLAN "+mal);
   }}
