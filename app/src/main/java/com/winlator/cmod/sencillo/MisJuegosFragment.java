@@ -150,7 +150,13 @@ public class MisJuegosFragment extends Fragment {
             catch (ActivityNotFoundException error) { Log.w(TAG, "Sin pantalla de permisos", error); }
             return;
         }
-        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), ELEGIR_CARPETA); }
+        Intent elegir = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        // Casi siempre el juego está en Descargas: se empieza ahí.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            elegir.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents", "primary:" + Environment.DIRECTORY_DOWNLOADS));
+        }
+        try { startActivityForResult(elegir, ELEGIR_CARPETA); }
         catch (ActivityNotFoundException error) { aviso(R.string.juego_no_agregado); }
     }
 
