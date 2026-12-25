@@ -2,7 +2,6 @@
 <resources>
     <string name="mis_juegos">Mis juegos</string>
     <string name="agregar_juego">Agregar juego</string>
-    <string name="sin_juegos">Todavía no hay juegos.\n\nCopia la carpeta de tu juego al teléfono, toca “Agregar juego” y elígela.</string>
     <string name="elige_carpeta_interna">Elige una carpeta que esté en la memoria interna del teléfono.</string>
     <string name="falta_permiso_archivos">Permite el acceso a todos los archivos para que la app pueda abrir tus juegos.</string>
     <string name="buscando_juego">Buscando el juego…</string>
@@ -23,4 +22,32 @@
     <string name="quitar_de_lista">Quitar de la lista</string>
     <string name="quitar_confirmar">¿Quitar %1$s de la lista? Los archivos del juego no se borran.</string>
     <string name="carpeta_ya_no_esta">La carpeta del juego ya no está.</string>
+    <string name="sin_juegos">Todavía no hay juegos.\n\nToca “Agregar juego” y elige la carpeta o el .zip de tu juego.</string>
+    <string name="donde_esta">¿Cómo tienes el juego?</string>
+    <string name="desde_carpeta">En una carpeta</string>
+    <string name="desde_zip">En un archivo .zip</string>
+    <string name="descomprimiendo">Descomprimiendo el juego…</string>
+    <string name="no_es_zip">Ese archivo no es un .zip. Si es .rar o .7z, descomprímelo primero con tu app de archivos y elige la carpeta.</string>
+    <string name="zip_con_clave">Ese .zip tiene contraseña. Descomprímelo primero con tu app de archivos y elige la carpeta.</string>
+    <string name="zip_danado">No se pudo descomprimir. Puede que la descarga esté incompleta.</string>
+    <string name="sin_espacio">No hay espacio suficiente para descomprimir el juego.</string>
+    <string name="controles_actual">Controles: %1$s</string>
+    <string name="controles_teclado">Teclado y ratón</string>
+    <string name="controles_mando">Mando en pantalla</string>
+    <string name="controles_flechas">Flechas y teclas</string>
+    <string name="controles_tocar">Tocar la pantalla</string>
+    <string name="controles_novela">Novela visual</string>
+    <string name="controles_ninguno">Ninguno</string>
+    <string name="configuracion_actual">Configuración: %1$s</string>
+    <string name="configuracion_recomendada">Recomendada</string>
+    <string name="configuracion_otra">Alternativa %1$d</string>
+    <string name="configuracion_ayuda">Si el juego falla, prueba otra</string>
+    <string name="abrio_bien">¿El juego abrió y se pudo jugar?</string>
+    <string name="si_abrio">Sí</string>
+    <string name="no_abrio">No, probar otra configuración</string>
+    <string name="probando_otra">El juego se cerró muy pronto. Voy a probar otra configuración (%1$d de %2$d) en %3$d s…</string>
+    <string name="probar_ya">Probar ya</string>
+    <string name="ahora_no">Ahora no</string>
+    <string name="ninguna_funciono">Probé %1$d configuraciones y ninguna abrió el juego. Volví a la recomendada.\n\nEn Descargas/%2$s quedó un informe de cada intento.</string>
+    <string name="ajustes_no_guardados">No se pudieron guardar los ajustes.</string>
 </resources>

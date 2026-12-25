@@ -2,7 +2,6 @@
 <resources>
     <string name="mis_juegos">My games</string>
     <string name="agregar_juego">Add game</string>
-    <string name="sin_juegos">No games yet.\n\nCopy your game\'s folder to the phone, tap “Add game” and choose it.</string>
     <string name="elige_carpeta_interna">Choose a folder in the phone\'s internal storage.</string>
     <string name="falta_permiso_archivos">Allow access to all files so the app can open your games.</string>
     <string name="buscando_juego">Looking for the game…</string>
@@ -23,4 +22,32 @@
     <string name="quitar_de_lista">Remove from the list</string>
     <string name="quitar_confirmar">Remove %1$s from the list? The game\'s files are not deleted.</string>
     <string name="carpeta_ya_no_esta">The game\'s folder is no longer there.</string>
+    <string name="sin_juegos">No games yet.\n\nTap “Add game” and choose your game\'s folder or .zip.</string>
+    <string name="donde_esta">How do you have the game?</string>
+    <string name="desde_carpeta">In a folder</string>
+    <string name="desde_zip">In a .zip file</string>
+    <string name="descomprimiendo">Unzipping the game…</string>
+    <string name="no_es_zip">That file is not a .zip. If it is .rar or .7z, extract it first with your files app and choose the folder.</string>
+    <string name="zip_con_clave">That .zip has a password. Extract it first with your files app and choose the folder.</string>
+    <string name="zip_danado">Could not unzip it. The download may be incomplete.</string>
+    <string name="sin_espacio">There is not enough space to unzip the game.</string>
+    <string name="controles_actual">Controls: %1$s</string>
+    <string name="controles_teclado">Keyboard and mouse</string>
+    <string name="controles_mando">On-screen gamepad</string>
+    <string name="controles_flechas">Arrows and keys</string>
+    <string name="controles_tocar">Touch the screen</string>
+    <string name="controles_novela">Visual novel</string>
+    <string name="controles_ninguno">None</string>
+    <string name="configuracion_actual">Setup: %1$s</string>
+    <string name="configuracion_recomendada">Recommended</string>
+    <string name="configuracion_otra">Alternative %1$d</string>
+    <string name="configuracion_ayuda">If the game fails, try another</string>
+    <string name="abrio_bien">Did the game open and play?</string>
+    <string name="si_abrio">Yes</string>
+    <string name="no_abrio">No, try another setup</string>
+    <string name="probando_otra">The game closed very quickly. Trying another setup (%1$d of %2$d) in %3$d s…</string>
+    <string name="probar_ya">Try now</string>
+    <string name="ahora_no">Not now</string>
+    <string name="ninguna_funciono">I tried %1$d setups and none opened the game. Back to the recommended one.\n\nA report of each try is in Download/%2$s.</string>
+    <string name="ajustes_no_guardados">The settings could not be saved.</string>
 </resources>

@@ -118,7 +118,11 @@ public final class CommunityService {
         }
     }
 
+    /** El servidor es de WinXclipse: esta edición lee su catálogo, pero no le envía nada. */
+    private static final boolean PUBLICAR = false;
+
     public static Entry publish(Context context, File archive) throws Exception {
+        if (!PUBLICAR) throw new IOException("Publishing is disabled in this edition");
         if (!archive.isFile() || archive.length() < 22 || archive.length() > CommunityEndpoint.MAX_ZIP) throw new ServiceException(413, "file_too_large");
         synchronized (CLIENT_LOCK) {
             SharedPreferences prefs = context.getSharedPreferences("community_service", Context.MODE_PRIVATE);

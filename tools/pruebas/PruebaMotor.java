@@ -1,0 +1,21 @@
+package com.winlator.cmod.sencillo;
+import java.io.*; import java.nio.file.*;
+public class PruebaMotor {
+  static int mal=0; static void ok(String q, Object a, Object b){ boolean v=a.equals(b); if(!v)mal++; System.out.println((v?"bien  ":"MAL   ")+q+": "+a+(v?"":" esperaba "+b)); }
+  static File hacer(Path r,String... fs)throws Exception{ for(String f:fs){Path p=r.resolve(f); if(f.endsWith("/")) Files.createDirectories(p); else {Files.createDirectories(p.getParent()); Files.write(p,new byte[64]);}} return r.resolve(fs[0]).toFile(); }
+  static void t(String q, Motor.Tipo e, String... fs)throws Exception{ ok(q, Motor.de(hacer(Files.createTempDirectory("m"),fs)).tipo, e);}
+  public static void main(String[] a)throws Exception{
+    t("unity",Motor.Tipo.UNITY,"Muck.exe","Muck_Data/"); t("unity dll",Motor.Tipo.UNITY,"J.exe","UnityPlayer.dll");
+    t("unreal",Motor.Tipo.UNREAL,"Hk/Binaries/Win64/Hk-Win64-Shipping.exe"); t("unreal raiz",Motor.Tipo.UNREAL,"G.exe","Engine/Binaries/","G/Content/Paks/x.pak");
+    t("unreal sin shipping",Motor.Tipo.UNREAL,"G/Binaries/Win64/G.exe","G/Content/Paks/x.pak");
+    t("renpy",Motor.Tipo.RENPY,"D.exe","renpy/","game/"); t("gamemaker",Motor.Tipo.GAMEMAKER,"U.exe","data.win");
+    t("rpg mv",Motor.Tipo.RPGMAKER,"Game.exe","www/js/rpg_core.js"); t("rpg vx",Motor.Tipo.RPGMAKER,"Game.exe","System/RGSS301.dll"); t("rpg 2000",Motor.Tipo.RPGMAKER,"RPG_RT.exe","RPG_RT.ldb");
+    t("source",Motor.Tipo.SOURCE,"left4dead2.exe","bin/launcher.dll"); t("otro",Motor.Tipo.OTRO,"x.exe");
+    for(int v:new int[]{3,4}){ Path d=Files.createTempDirectory("g"); Files.write(d.resolve("J.exe"),new byte[9]); byte[] b=new byte[20]; b[0]='G';b[1]='D';b[2]='P';b[3]='C';b[4]=1;b[8]=(byte)v; Files.write(d.resolve("J.pck"),b); ok("godot"+v,Motor.de(d.resolve("J.exe").toFile()).tipo,v==3?Motor.Tipo.GODOT3:Motor.Tipo.GODOT4);}
+    ok("exe de ceros: bits",Motor.de(hacer(Files.createTempDirectory("m"),"z.exe")).bits,0);
+    ok("exe que no existe: bits",Motor.de(new File("/no/x.exe")).bits,0);
+    ok("version",Plan.conVersion("version=1.10.3-arm64ec-async,framerate=0,async=1","async-1.10.3"),"version=async-1.10.3,framerate=0,async=1");
+    ok("version en medio",Plan.conVersion("a=1,version=2,vkd3dVersion=none","9"),"version=9,a=1,vkd3dVersion=none"); ok("version vacia",Plan.conVersion("","9"),"version=9");
+    for(String f:a){Motor m=Motor.de(new File(f)); System.out.println(new File(f).getName()+" -> "+m.tipo+" "+m.bits+" "+m.dlls); int i=0; for(var p:Plan.para(m,"version=1.10.3-arm64ec-async,framerate=0")) System.out.println("   "+(i++)+" "+p);}
+    System.out.println(mal==0?"TODO BIEN":"FALLAN "+mal);
+  }}

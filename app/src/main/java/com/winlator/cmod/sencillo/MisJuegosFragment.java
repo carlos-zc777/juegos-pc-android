@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -14,7 +15,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
@@ -30,6 +33,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -55,10 +60,14 @@ import com.winlator.cmod.xenvironment.ImageFs;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 
 /**
  * La pantalla principal: juegos, un botón para agregar y otro para jugar.
@@ -67,6 +76,11 @@ import java.util.concurrent.Executors;
  */
 public class MisJuegosFragment extends Fragment {
     private static final int ELEGIR_CARPETA = 7301;
+    private static final int ELEGIR_ZIP = 7302;
+    /** Si se cierra antes de esto, casi seguro no llegó a abrir. */
+    private static final int MUY_PRONTO = 90;
+    /** Si aguantó esto, funciona: no hace falta preguntar. */
+    private static final int SUFICIENTE = 300;
     private static final String TAG = "MisJuegos";
     private static final ExecutorService TRABAJO = Executors.newSingleThreadExecutor(r -> new Thread(r, "MisJuegos"));
 
@@ -75,6 +89,8 @@ public class MisJuegosFragment extends Fragment {
     private Adaptador adaptador;
     private TextView vacio;
     private boolean oscuro;
+    private AlertDialog cuenta;
+    private Runnable segundero;
     private int carga;
 
     @Nullable
@@ -106,7 +122,7 @@ public class MisJuegosFragment extends Fragment {
         agregar.setText(R.string.agregar_juego);
         agregar.setAllCaps(false);
         agregar.setTextSize(18);
-        agregar.setOnClickListener(v -> elegirCarpeta());
+        agregar.setOnClickListener(v -> preguntarOrigen());
         raiz.addView(agregar, new LinearLayout.LayoutParams(-1, dp(56)));
         return raiz;
     }
@@ -115,7 +131,16 @@ public class MisJuegosFragment extends Fragment {
     public void onResume() {
         super.onResume();
         MainActivity.setTabTitle(requireActivity(), getString(R.string.mis_juegos));
+        // Aquí el modelo del teléfono no aporta nada y tapa el título.
+        ActionBar barra = ((AppCompatActivity) requireActivity()).getSupportActionBar();
+        if (barra != null) barra.setTitle(R.string.mis_juegos);
         cargar();
+    }
+
+    @Override
+    public void onPause() {
+        cancelarCuenta();
+        super.onPause();
     }
 
     private void cargar() {
@@ -133,14 +158,97 @@ public class MisJuegosFragment extends Fragment {
                 juegos.addAll(leidos);
                 adaptador.notifyDataSetChanged();
                 vacio.setVisibility(juegos.isEmpty() ? View.VISIBLE : View.GONE);
+                if (isResumed()) revisarUltima();
             });
         });
     }
 
+    // ---- Después de jugar ----
+
+    /** Si el juego no llegó a abrir, prueba solo la siguiente configuración. */
+    private void revisarUltima() {
+        Sesion.Fin fin = Sesion.tomar(requireContext());
+        if (fin == null) return;
+        Shortcut juego = null;
+        for (Shortcut otro : juegos) if (otro.file.getPath().equals(fin.acceso)) juego = otro;
+        if (juego == null) return;
+        if (fin.fps > 0) {
+            juego.putExtra("fpsSencillo", String.valueOf(fin.fps));
+            juego.saveData();
+            adaptador.notifyDataSetChanged();
+        }
+        if (Ajustes.funciona(juego)) return;
+        if (!fin.golpe && fin.segundos >= SUFICIENTE) { Ajustes.marcarQueFunciona(juego, true); return; }
+        if (!fin.golpe && fin.sola && fin.segundos < MUY_PRONTO) probarSiguiente(juego, true);
+        else preguntarSiAbrio(juego);
+    }
+
+    private void preguntarSiAbrio(Shortcut juego) {
+        new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(R.string.abrio_bien)
+                .setPositiveButton(R.string.si_abrio, (d, i) -> TRABAJO.execute(() -> Ajustes.marcarQueFunciona(juego, true)))
+                .setNegativeButton(R.string.no_abrio, (d, i) -> probarSiguiente(juego, false)).show();
+    }
+
+    private void probarSiguiente(Shortcut juego, boolean esperar) {
+        TRABAJO.execute(() -> {
+            int siguiente = Ajustes.intento(juego) + 1, total = Ajustes.plan(juego).size();
+            boolean quedan = siguiente < total;
+            boolean listo = Ajustes.aplicar(juego, Modo.de(juego), quedan ? siguiente : 0);
+            principal.post(() -> {
+                if (!isAdded() || !isResumed()) return;
+                adaptador.notifyDataSetChanged();
+                if (!listo) mensaje(R.string.ajustes_no_guardados);
+                else if (!quedan) ningunaFunciono(juego, total);
+                else if (esperar) contarYJugar(juego, siguiente + 1, total);
+                else jugar(juego);
+            });
+        });
+    }
+
+    private void contarYJugar(Shortcut juego, int numero, int total) {
+        cancelarCuenta();
+        int[] faltan = {6};
+        cuenta = new AlertDialog.Builder(requireActivity()).setTitle(juego.name)
+                .setMessage(getString(R.string.probando_otra, numero, total, faltan[0]))
+                .setPositiveButton(R.string.probar_ya, (d, i) -> { cancelarCuenta(); jugar(juego); })
+                .setNegativeButton(R.string.ahora_no, (d, i) -> cancelarCuenta())
+                .setOnCancelListener(d -> cancelarCuenta()).show();
+        segundero = new Runnable() {
+            @Override public void run() {
+                if (segundero != this || cuenta == null || !isResumed()) return;
+                if (--faltan[0] <= 0) { cancelarCuenta(); jugar(juego); return; }
+                cuenta.setMessage(getString(R.string.probando_otra, numero, total, faltan[0]));
+                principal.postDelayed(this, 1000);
+            }
+        };
+        principal.postDelayed(segundero, 1000);
+    }
+
+    private void cancelarCuenta() {
+        if (segundero != null) principal.removeCallbacks(segundero);
+        segundero = null;
+        AlertDialog abierta = cuenta;
+        cuenta = null;
+        if (abierta != null) abierta.dismiss();
+    }
+
+    private void ningunaFunciono(Shortcut juego, int total) {
+        new AlertDialog.Builder(requireActivity()).setTitle(juego.name)
+                .setMessage(getString(R.string.ninguna_funciono, total, Sesion.carpeta().getName() + "/informes"))
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
     // ---- Agregar un juego ----
 
-    private void elegirCarpeta() {
-        if (!ImageFs.find(requireContext()).isValid()) { aviso(R.string.espera_instalacion); return; }
+    private void preguntarOrigen() {
+        if (!sePuedeAgregar()) return;
+        String[] filas = {getString(R.string.desde_carpeta), getString(R.string.desde_zip)};
+        new AlertDialog.Builder(requireActivity()).setTitle(R.string.donde_esta)
+                .setItems(filas, (d, i) -> { if (i == 0) elegirCarpeta(); else elegirZip(); }).show();
+    }
+
+    private boolean sePuedeAgregar() {
+        if (!ImageFs.find(requireContext()).isValid()) { aviso(R.string.espera_instalacion); return false; }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
             aviso(R.string.falta_permiso_archivos);
             try {
@@ -148,24 +256,40 @@ public class MisJuegosFragment extends Fragment {
                         Uri.parse("package:" + requireContext().getPackageName())));
             }
             catch (ActivityNotFoundException error) { Log.w(TAG, "Sin pantalla de permisos", error); }
-            return;
+            return false;
         }
-        Intent elegir = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        return true;
+    }
+
+    private void elegirCarpeta() { elegir(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), ELEGIR_CARPETA); }
+
+    private void elegirZip() {
+        // Muchas apps guardan los zip con un tipo genérico: se dejan ver todos y se revisa después.
+        elegir(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ELEGIR_ZIP);
+    }
+
+    private void elegir(Intent elegir, int pedido) {
         // Casi siempre el juego está en Descargas: se empieza ahí.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             elegir.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(
                     "com.android.externalstorage.documents", "primary:" + Environment.DIRECTORY_DOWNLOADS));
         }
-        try { startActivityForResult(elegir, ELEGIR_CARPETA); }
+        try { startActivityForResult(elegir, pedido); }
         catch (ActivityNotFoundException error) { aviso(R.string.juego_no_agregado); }
     }
 
     @Override
     public void onActivityResult(int pedido, int resultado, @Nullable Intent datos) {
         super.onActivityResult(pedido, resultado, datos);
-        if (pedido != ELEGIR_CARPETA || resultado != Activity.RESULT_OK || datos == null || datos.getData() == null) return;
+        if (resultado != Activity.RESULT_OK || datos == null || datos.getData() == null) return;
+        if (pedido == ELEGIR_ZIP) { descomprimir(datos.getData()); return; }
+        if (pedido != ELEGIR_CARPETA) return;
         File carpeta = carpetaDe(datos.getData());
         if (carpeta == null) { aviso(R.string.elige_carpeta_interna); return; }
+        buscarEn(carpeta);
+    }
+
+    private void buscarEn(File carpeta) {
         PreloaderDialog espera = new PreloaderDialog(requireActivity());
         espera.show(R.string.buscando_juego);
         TRABAJO.execute(() -> {
@@ -178,6 +302,44 @@ public class MisJuegosFragment extends Fragment {
                 else preguntarCual(carpeta, hallados);
             });
         });
+    }
+
+    private void descomprimir(Uri uri) {
+        Context app = requireContext().getApplicationContext();
+        PreloaderDialog espera = new PreloaderDialog(requireActivity());
+        espera.show(R.string.descomprimiendo);
+        TRABAJO.execute(() -> {
+            File carpeta = null;
+            int falla = 0;
+            try (ParcelFileDescriptor archivo = app.getContentResolver().openFileDescriptor(uri, "r");
+                 FileInputStream entrada = new FileInputStream(archivo.getFileDescriptor())) {
+                FileChannel canal = entrada.getChannel();
+                ByteBuffer firma = ByteBuffer.allocate(2);
+                canal.read(firma, 0);
+                if (firma.get(0) != 'P' || firma.get(1) != 'K') falla = R.string.no_es_zip;
+                else carpeta = Zip.extraer(canal, Sesion.carpeta(), nombreDe(app, uri), espera::setProgress);
+            }
+            catch (Zip.SinEspacio error) { falla = R.string.sin_espacio; }
+            catch (Zip.ConClave error) { falla = R.string.zip_con_clave; }
+            catch (Exception error) { Log.e(TAG, "No se pudo descomprimir", error); falla = R.string.zip_danado; }
+            File lista = carpeta;
+            int texto = falla;
+            principal.post(() -> {
+                espera.close();
+                if (!isAdded()) return;
+                if (lista == null) mensaje(texto); else buscarEn(lista);
+            });
+        });
+    }
+
+    private static String nombreDe(Context app, Uri uri) {
+        String nombre = null;
+        try (Cursor fila = app.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (fila != null && fila.moveToFirst()) nombre = fila.getString(0);
+        }
+        catch (RuntimeException error) { Log.w(TAG, "El zip no tiene nombre", error); }
+        String limpio = nombre == null ? "" : nombre.replaceFirst("(?i)\\.zip$", "").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").replaceAll("^[. ]+|[. ]+$", "");
+        return limpio.isEmpty() ? "Juego" : limpio;
     }
 
     /** El motor necesita una ruta de verdad, no un permiso suelto sobre la carpeta. */
@@ -270,7 +432,8 @@ public class MisJuegosFragment extends Fragment {
             File iconos = contenedor.getIconsDir(64);
             if (iconos.isDirectory() || iconos.mkdirs()) ExeIconExtractor.extractIcon(exe, new File(iconos, nombre + ".png"));
             Shortcut juego = new Shortcut(contenedor, acceso);
-            Modo.EQUILIBRADO.aplicar(juego);
+            Controles.para(Motor.de(exe)).aplicar(juego);
+            Ajustes.aplicar(juego, Modo.EQUILIBRADO, 0);
             ShortcutArtworkManager.setMode(juego, ShortcutArtworkManager.MODE_EXE);
             return 0;
         }
@@ -306,12 +469,21 @@ public class MisJuegosFragment extends Fragment {
 
     private void opciones(Shortcut juego) {
         String[] filas = {getString(R.string.jugar),
-                getString(R.string.modo_actual, getString(Modo.de(juego).nombre)), getString(R.string.quitar_de_lista)};
+                getString(R.string.modo_actual, getString(Modo.de(juego).nombre)),
+                getString(R.string.controles_actual, getString(Controles.de(juego).nombre)),
+                getString(R.string.configuracion_actual, configuracion(Ajustes.intento(juego))),
+                getString(R.string.quitar_de_lista)};
         new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setItems(filas, (d, i) -> {
             if (i == 0) jugar(juego);
             else if (i == 1) elegirModo(juego);
+            else if (i == 2) elegirControles(juego);
+            else if (i == 3) elegirConfiguracion(juego);
             else confirmarQuitar(juego);
         }).show();
+    }
+
+    private String configuracion(int intento) {
+        return intento == 0 ? getString(R.string.configuracion_recomendada) : getString(R.string.configuracion_otra, intento + 1);
     }
 
     private void elegirModo(Shortcut juego) {
@@ -321,9 +493,46 @@ public class MisJuegosFragment extends Fragment {
         new AlertDialog.Builder(requireActivity()).setTitle(juego.name)
                 .setSingleChoiceItems(filas, Modo.de(juego).ordinal(), (d, i) -> {
                     d.dismiss();
-                    if (!modos[i].aplicar(juego)) aviso(R.string.juego_no_agregado);
-                    cargar();
+                    guardar(() -> Ajustes.aplicar(juego, modos[i], Ajustes.intento(juego)));
                 }).show();
+    }
+
+    private void elegirControles(Shortcut juego) {
+        Controles[] todos = Controles.values();
+        String[] filas = new String[todos.length];
+        for (int i = 0; i < todos.length; i++) filas[i] = getString(todos[i].nombre);
+        new AlertDialog.Builder(requireActivity()).setTitle(juego.name)
+                .setSingleChoiceItems(filas, Controles.de(juego).ordinal(), (d, i) -> {
+                    d.dismiss();
+                    guardar(() -> todos[i].aplicar(juego));
+                }).show();
+    }
+
+    private void elegirConfiguracion(Shortcut juego) {
+        TRABAJO.execute(() -> {
+            int total = Ajustes.plan(juego).size();
+            principal.post(() -> {
+                if (!isAdded()) return;
+                String[] filas = new String[total];
+                for (int i = 0; i < total; i++) filas[i] = configuracion(i);
+                new AlertDialog.Builder(requireActivity()).setTitle(R.string.configuracion_ayuda)
+                        .setSingleChoiceItems(filas, Math.min(Ajustes.intento(juego), total - 1), (d, i) -> {
+                            d.dismiss();
+                            guardar(() -> Ajustes.aplicar(juego, Modo.de(juego), i));
+                        }).show();
+            });
+        });
+    }
+
+    private void guardar(BooleanSupplier cambio) {
+        TRABAJO.execute(() -> {
+            boolean listo = cambio.getAsBoolean();
+            principal.post(() -> {
+                if (!isAdded()) return;
+                if (!listo) aviso(R.string.ajustes_no_guardados);
+                cargar();
+            });
+        });
     }
 
     private void confirmarQuitar(Shortcut juego) {
@@ -402,7 +611,9 @@ public class MisJuegosFragment extends Fragment {
             Bitmap portada = juego.getCoverArt() != null ? juego.getCoverArt() : juego.icon;
             if (portada != null) imagen.setImageBitmap(portada); else imagen.setImageResource(R.drawable.icon_gamepad);
             nombre.setText(juego.name);
-            modo.setText(getString(R.string.modo_actual, getString(Modo.de(juego).nombre)));
+            String fps = juego.getExtra("fpsSencillo");
+            String linea = getString(R.string.modo_actual, getString(Modo.de(juego).nombre));
+            modo.setText(fps.isEmpty() ? linea : linea + " · " + fps + " FPS");
             jugar.setOnClickListener(v -> jugar(juego));
             itemView.setOnClickListener(v -> opciones(juego));
         }

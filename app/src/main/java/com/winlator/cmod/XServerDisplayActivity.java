@@ -741,6 +741,7 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
 
         if (shortcutPath != null && !shortcutPath.isEmpty()) {
             shortcut = new Shortcut(container, new File(shortcutPath));
+            com.winlator.cmod.sencillo.Sesion.empezar(this, shortcutPath);
         }
 
         firstTimeBoot = container.getExtra("appVersion").isEmpty();
@@ -1426,6 +1427,9 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
         // Snapshot processes and recent output before stopping the Wine
         // environment; after teardown the information is no longer available.
         writeWineLifecycleLogIfNeeded();
+        long quieta = sawShortcutProcess ? shortcutIdleSinceMs : 0L;
+        com.winlator.cmod.sencillo.Sesion.terminar(this, shortcut, observedShortcutApplication, automaticLifecycleClose || quieta > 0,
+                lifecycleCloseReason, quieta, ProcessHelper.listRunningWineProcessDetails(), ProcessHelper.getRecentDebugLines());
 
         if (audioManager != null && audioDeviceCallback != null) {
             audioManager.unregisterAudioDeviceCallback(audioDeviceCallback);
@@ -2595,6 +2599,7 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
         launchedAsShortcut = shortcut != null
                 || (getIntent() != null && getIntent().hasExtra("shortcut_path"));
         shortcutLaunchMs = android.os.SystemClock.elapsedRealtime();
+        com.winlator.cmod.sencillo.Sesion.lanzar();
         sawStartExe = false;
         if (launchedAsShortcut) {
             sawShortcutProcess = false;

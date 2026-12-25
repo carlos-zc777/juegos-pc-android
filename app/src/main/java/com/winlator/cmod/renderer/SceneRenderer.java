@@ -207,6 +207,7 @@ public abstract class SceneRenderer extends DisplayRenderer {
     public void onUpdateWindowContent(Window window) {
         if (isApplicationContent(window)) {
             sourceSequence.incrementAndGet();
+            com.winlator.cmod.sencillo.Sesion.cuadro();
             com.winlator.cmod.core.GameplayMeasurement recording = measurement;
             if (recording != null && recording.isRunning()) recording.sourceFrame(System.nanoTime());
             WinlatorHUD hud = winlatorHUD;

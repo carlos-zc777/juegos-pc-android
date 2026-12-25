@@ -1,0 +1,141 @@
+package com.winlator.cmod.sencillo;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.Environment;
+import android.os.SystemClock;
+import android.util.Log;
+
+import com.winlator.cmod.BuildConfig;
+import com.winlator.cmod.container.Shortcut;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Cómo terminó la última partida, para que "Mis juegos" sepa si debe probar
+ * otra configuración. También deja un informe en Descargas; nada sale del teléfono.
+ */
+public final class Sesion {
+    private static final String TAG = "MisJuegos";
+    private static final String CARPETA = "Juegos PC";
+    private static volatile boolean viva;
+    private static volatile long lanzada;
+    private static volatile long primero, ultimo, cuadros, parado;
+
+    /** Lo que se sabe de la última partida. */
+    public static final class Fin {
+        public String acceso;
+        /** La terminó el programa y no la persona. */
+        public boolean sola;
+        /** La app entera se cerró a mitad de la partida. */
+        public boolean golpe;
+        public int segundos;
+        public int fps;
+    }
+
+    private Sesion() {}
+
+    private static SharedPreferences datos(Context c) { return c.getApplicationContext().getSharedPreferences("mis_juegos", Context.MODE_PRIVATE); }
+
+    public static void empezar(Context c, String acceso) {
+        if (acceso == null || acceso.isEmpty()) return;
+        viva = true;
+        lanzada = 0;
+        primero = ultimo = cuadros = parado = 0;
+        datos(c).edit().clear().putString("acceso", acceso).putBoolean("abierta", true).commit();
+    }
+
+    /** El entorno ya está listo y se pidió abrir el .exe. */
+    public static void lanzar() { lanzada = SystemClock.elapsedRealtime(); }
+
+    /** Un cuadro del juego. Lo llama un solo hilo; las pausas largas no cuentan. */
+    public static void cuadro() {
+        long ahora = System.nanoTime();
+        if (primero == 0) primero = ahora;
+        else if (ahora - ultimo > 2_000_000_000L) parado += ahora - ultimo;
+        ultimo = ahora;
+        cuadros++;
+    }
+
+    private static int fps() {
+        long tiempo = ultimo - primero - parado;
+        return tiempo < 10_000_000_000L ? 0 : (int) Math.round(cuadros * 1e9 / tiempo);
+    }
+
+    /**
+     * @param abrio si llegó a verse el programa del juego.
+     * @param quieta desde cuándo solo quedan procesos de Windows, o 0.
+     */
+    public static void terminar(Context c, Shortcut juego, boolean abrio, boolean sola, String razon, long quieta, List<String> procesos, List<String> lineas) {
+        if (!viva) return;
+        try {
+            long fin = quieta > 0 ? quieta : SystemClock.elapsedRealtime();
+            int segundos = lanzada == 0 || !abrio ? 0 : (int) ((fin - lanzada) / 1000);
+            int fps = fps();
+            datos(c).edit().putBoolean("abierta", false).putBoolean("sola", sola).putInt("segundos", segundos).putInt("fps", fps).commit();
+            if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas);
+        }
+        catch (Exception error) { Log.w(TAG, "No se pudo guardar cómo terminó la partida", error); }
+        finally { viva = false; }
+    }
+
+    /** Lo entrega una sola vez; null si no hay nada nuevo o el juego sigue abierto. */
+    public static Fin tomar(Context c) {
+        SharedPreferences datos = datos(c);
+        String acceso = datos.getString("acceso", null);
+        if (acceso == null || viva) return null;
+        Fin fin = new Fin();
+        fin.acceso = acceso;
+        fin.golpe = datos.getBoolean("abierta", false);
+        fin.sola = datos.getBoolean("sola", false);
+        fin.segundos = datos.getInt("segundos", 0);
+        fin.fps = datos.getInt("fps", 0);
+        datos.edit().clear().commit();
+        return fin;
+    }
+
+    public static File carpeta() {
+        return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), CARPETA);
+    }
+
+    private static void informe(Shortcut juego, boolean abrio, boolean sola, String razon, int segundos, int fps, List<String> procesos, List<String> lineas) throws Exception {
+        File carpeta = new File(carpeta(), "informes");
+        if (!carpeta.isDirectory() && !carpeta.mkdirs()) return;
+        int intento = Ajustes.intento(juego);
+        File exe = juego.resolveExecutableFile();
+        Motor motor = Motor.de(exe != null ? exe : new File("/no-existe.exe"));
+        StringBuilder t = new StringBuilder(8192);
+        t.append("Informe de ").append(juego.name).append('\n')
+                .append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())).append("\n\n")
+                .append("App: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(")\n")
+                .append("Teléfono: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE).append('\n')
+                .append("Programa: ").append(exe).append(exe != null && exe.isFile() ? " (" + exe.length() + " bytes)" : " (no está)").append('\n')
+                .append("Hecho con: ").append(motor.tipo).append(", ").append(motor.bits).append(" bits\n")
+                .append("Pide: ").append(motor.dlls).append('\n')
+                .append("Modo: ").append(Modo.de(juego)).append(", configuración ").append(intento + 1).append(", controles ").append(Controles.de(juego)).append("\n\n")
+                .append("Terminó: ").append(sola ? "solo" : "lo cerró la persona").append(razon == null || razon.isEmpty() ? "" : " (" + razon + ")").append('\n')
+                .append("Se vio el programa del juego: ").append(abrio ? "sí" : "no").append('\n')
+                .append("Duró: ").append(segundos).append(" s\n")
+                .append("Imágenes: ").append(cuadros).append(", FPS de media: ").append(fps == 0 ? "sin datos" : fps).append("\n\nAjustes propios del juego:\n");
+        for (String clave : new String[]{"screenSize", "fpsLimit", "fexcorePreset", "dxwrapper", "dxwrapperConfig", "ddrawrapper", "wincomponents", "execArgs", "graphicsDriver", "graphicsDriverConfig", "envVars", "controlsProfile"})
+            if (!juego.getExtra(clave).isEmpty()) t.append("  ").append(clave).append(" = ").append(juego.getExtra(clave)).append('\n');
+        t.append("Ajustes comunes:\n  graphicsDriver = ").append(juego.container.getGraphicsDriver())
+                .append("\n  graphicsDriverConfig = ").append(juego.container.getGraphicsDriverConfig())
+                .append("\n  dxwrapperConfig = ").append(juego.container.getDXWrapperConfig())
+                .append("\n  wine = ").append(juego.container.getWineVersion()).append("\n\nProcesos al terminar:\n");
+        for (String proceso : procesos) t.append("  ").append(proceso).append('\n');
+        t.append("\nÚltimos mensajes:\n");
+        for (String linea : lineas.subList(Math.max(0, lineas.size() - 600), lineas.size())) t.append(linea).append('\n');
+        File destino = new File(carpeta, juego.name + " - configuración " + (intento + 1) + ".txt");
+        try (Writer salida = new OutputStreamWriter(new FileOutputStream(destino), StandardCharsets.UTF_8)) { salida.write(t.toString()); }
+    }
+}

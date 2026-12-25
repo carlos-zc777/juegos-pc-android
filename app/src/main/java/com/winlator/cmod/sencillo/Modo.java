@@ -34,11 +34,11 @@ public enum Modo {
         return EQUILIBRADO;
     }
 
-    public boolean aplicar(Shortcut juego) {
+    /** Solo escribe los valores; los guarda {@link Ajustes#aplicar}. */
+    void poner(Shortcut juego) {
         juego.putExtra(CLAVE, name());
         juego.putExtra("screenSize", pantalla);
         juego.putExtra("fexcorePreset", traductor);
         juego.putExtra("fpsLimit", fps);
-        return juego.saveData();
     }
 }

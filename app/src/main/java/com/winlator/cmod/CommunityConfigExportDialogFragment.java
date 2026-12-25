@@ -38,7 +38,6 @@ import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.CommunityCover;
 import com.winlator.cmod.core.InterfaceMotion;
-import com.winlator.cmod.core.CommunityPublicationDialog;
 import com.winlator.cmod.core.ShortcutArtworkManager;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -324,7 +323,7 @@ public final class CommunityConfigExportDialogFragment extends DialogFragment {
                 ((AlertDialog)requireDialog()).getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(true);
                 if (result == null) { Toast.makeText(requireContext(), R.string.config_export_failed, Toast.LENGTH_LONG).show(); return; }
                 android.app.Activity host = requireActivity();
-                CommunityPublicationDialog.show(host, result, () -> share(host, result));
+                share(host, result); // Esta edición no publica nada en el servidor de WinXclipse.
                 dismiss();
             });
         });

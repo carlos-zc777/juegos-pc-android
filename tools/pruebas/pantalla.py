@@ -73,7 +73,11 @@ while time.time() - ini < 900:
 else: foto("fallo"); salir("la instalación no terminó")
 print("instalación:", round(time.time() - ini), "s"); time.sleep(5); foto("2-lista-vacia")
 
-tocar("Add game|Agregar juego"); time.sleep(3); foto("3-selector")
+import zipfile
+with zipfile.ZipFile("Prueba.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("Aventura/Aventura.exe", bytes(700000)); z.writestr("Aventura/data.win", b"x" * 5000)
+adb("push", "Prueba.zip", "/sdcard/Download/Prueba.zip")
+tocar("Add game|Agregar juego"); foto("3a-origen"); tocar("In a folder|En una carpeta"); time.sleep(3); foto("3-selector")
 tocar("Muck"); foto("4-carpeta")
 tocar("Use this folder|Usar esta carpeta"); tocar("Allow|Permitir", 10, False)
 time.sleep(4); foto("5-preparando")
@@ -91,5 +95,46 @@ if not any(re.fullmatch("(Mode: Performance|Modo: Rendimiento)", n.get("text", "
 adb("shell", f"am force-stop {APP}"); adb("shell", f"monkey -p {APP} -c android.intent.category.LAUNCHER 1")
 time.sleep(12); foto("10-reabierta"); viva("al reabrir")
 if "Muck" not in [n.get("text") for n in nodos()]: salir("el juego no se guardó")
-open(f"{SALIDA}/registro.txt", "w").write(adb("logcat", "-d", "-t", "4000"))
+def textos(): return [n.get("text") or "" for n in nodos()]
+def hay(patron): return any(re.fullmatch(patron, t) for t in textos())
+
+# Controles y configuración
+tocar("Muck"); tocar("(Controls|Controles): .*"); foto("11-controles")
+tocar("On-screen gamepad|Mando en pantalla"); time.sleep(2)
+tocar("Muck")
+if not hay("(Controls: On-screen gamepad|Controles: Mando en pantalla)"): foto("fallo"); salir("los controles no cambiaron")
+tocar("(Setup|Configuración): .*"); foto("12-configuracion"); tocar("(Alternative|Alternativa) 2"); time.sleep(2)
+if not hay("(Mode: Performance|Modo: Rendimiento)"): foto("fallo"); salir("cambiar la configuración perdió el modo")
+tocar("Muck")
+if not hay("(Setup: Alternative|Configuración: Alternativa) 2"): foto("fallo"); salir("la configuración no cambió")
+tocar("(Setup|Configuración): .*"); tocar("Recommended|Recomendada"); time.sleep(2)
+
+# Desde un zip
+tocar("Add game|Agregar juego"); tocar("In a .zip file|En un archivo .zip"); time.sleep(3); foto("13-elegir-zip")
+tocar("Prueba.zip"); time.sleep(8); foto("14-desde-zip")
+if "Aventura" not in textos(): salir("el juego del zip no quedó en la lista")
+if "Aventura.exe" not in adb("shell", "ls '/sdcard/Download/Juegos PC/Prueba/Aventura'"): salir("el zip no se descomprimió")
+tocar("Aventura"); time.sleep(1)
+if not hay("(Controls: Arrows and keys|Controles: Flechas y teclas)"): foto("fallo"); salir("no reconoció con qué está hecho")
+adb("shell", "input keyevent 4"); time.sleep(1)
+
+# Jugar: el .exe es falso, así que debe volver y probar otra configuración sola.
+def jugar_falso():
+    ini = time.time(); n = 0; vistas = set()
+    b = [x for x in nodos() if re.fullmatch("Play|Jugar", x.get("text", ""))]
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", b[0].get("bounds")))
+    adb("shell", f"input tap {(x1+x2)//2} {(y1+y2)//2}")
+    while time.time() - ini < 420:
+        time.sleep(4); viva("jugando"); t = " | ".join(x for x in textos() if x)
+        clave = re.sub(r"\d+", "#", t)
+        if clave not in vistas and n < 25: vistas.add(clave); n += 1; foto(f"15-jugar-{n:02d}"); print(round(time.time() - ini), "s:", t[:300], flush=True)
+        if re.search("none opened|ninguna abrió", t): return "probó todas"
+        for boton in ("OK",):
+            if boton in t.split(" | "): tocar(boton, 3, False)
+    return "se acabó el tiempo"
+print("JUGAR:", jugar_falso())
+os.makedirs(f"{SALIDA}/informes", exist_ok=True)
+print(adb("shell", "ls -l '/sdcard/Download/Juegos PC/informes'", bien=False))
+adb("pull", "/sdcard/Download/Juegos PC/informes", SALIDA, bien=False)
+open(f"{SALIDA}/registro.txt", "w").write(adb("logcat", "-d", "-t", "15000"))
 print("TODO BIEN")

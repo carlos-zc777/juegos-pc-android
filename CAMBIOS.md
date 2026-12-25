@@ -9,3 +9,9 @@ Base: WinXclipse 0.9.6, commit `cb50f19e7a83867a6678de96fa36c831d76c6045` (2026-
 - Una sola edición con identidad propia (`app.juegospc`); se quitaron las que usan el nombre de paquete de otras apps.
 - Nombre provisional "Juegos PC", versión 0.1 y compilación en GitHub Actions.
 - Pantalla principal nueva, "Mis juegos": agregar un juego eligiendo su carpeta, contenedor creado solo y tres modos (Ahorro, Equilibrado y Rendimiento). Código en `com/winlator/cmod/sencillo`. Las pantallas originales siguen en el menú.
+- Versión 0.2. Si un juego se cierra enseguida, "Mis juegos" prueba sola otra configuración (hasta cuatro) y recuerda la que funciona; se eligen según con qué está hecho el juego (Unity, Unreal, Godot, Ren'Py, RPG Maker, GameMaker, Source).
+- Controles en pantalla elegidos según el juego, con las distribuciones que ya traía WinXclipse.
+- Agregar un juego desde un .zip.
+- FPS de media de la última partida e informe local en `Descargas/Juegos PC/informes`.
+- Desactivada la publicación de configuraciones en el servidor de la comunidad de WinXclipse. El catálogo se puede seguir leyendo.
+- Ícono provisional propio.
