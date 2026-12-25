@@ -40,7 +40,10 @@ def salir(motivo):
 def viva(donde):
     if not adb("shell", "pidof", APP, bien=False).strip(): foto("cerrada"); salir("la app se cerró: " + donde)
 
-print(adb("install", "-g", "JuegosPC.apk"))
+print("procesadores:", adb("shell", "getprop ro.product.cpu.abilist").strip())
+r = subprocess.run(["adb", "install", "-g", "--abi", "arm64-v8a", "JuegosPC.apk"], capture_output=True, text=True)
+print("instalar:", r.stdout.strip(), r.stderr.strip()[-200:], flush=True)
+if r.returncode: foto("sin-instalar"); salir("no se instaló")
 adb("shell", "appops set app.juegospc MANAGE_EXTERNAL_STORAGE allow")
 adb("shell", "mkdir -p /sdcard/Download/Muck/Muck_Data")
 adb("shell", "head -c 650000 /dev/zero > /sdcard/Download/Muck/Muck.exe; head -c 1100000 /dev/zero > /sdcard/Download/Muck/UnityCrashHandler64.exe")
