@@ -336,7 +336,8 @@ public class XServerDisplayActivity extends LocalizedActivity implements Navigat
                     return;
                 }
             }
-            else if (launchedAsShortcut && sawStartExe
+            // start.exe may die before anyone sees it: two silent minutes are enough.
+            else if (launchedAsShortcut
                     && now - shortcutLaunchMs >= SHORTCUT_NEVER_STARTED_CLOSE_DELAY_MS) {
                 automaticLifecycleClose = true;
                 lifecycleCloseReason = "The game did not start; launcher stub finished without an application process within 2 minutes.";

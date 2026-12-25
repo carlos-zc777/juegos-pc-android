@@ -48,10 +48,9 @@ public final class Plan {
         cuidadosa.put("fexcorePreset", "STABILITY");
         cuidadosa.put("wincomponents", COMPONENTES);
         if (godot) cuidadosa.put("execArgs", compatible.get("execArgs"));
-        else {
-            cuidadosa.put("dxwrapper", "wined3d");
-            if (motor.tipo == Motor.Tipo.UNREAL) cuidadosa.put("execArgs", "-dx11");
-        }
+        // Sin WineD3D: con esta pantalla y Vulkan no consigue mostrar la imagen.
+        else if (motor.tipo == Motor.Tipo.UNREAL) cuidadosa.put("execArgs", "-dx11");
+        if (ddraw) cuidadosa.put("ddrawrapper", "cnc-ddraw");
         lista.add(cuidadosa);
         return lista;
     }
