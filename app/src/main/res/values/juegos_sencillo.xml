@@ -50,4 +50,5 @@
     <string name="ahora_no">Not now</string>
     <string name="ninguna_funciono">I tried %1$d setups and none opened the game. Back to the recommended one.\n\nA report of each try is in Download/%2$s.</string>
     <string name="ajustes_no_guardados">The settings could not be saved.</string>
+    <string name="probando_igual">The game could not be prepared. Trying again in %3$d s…</string>
 </resources>

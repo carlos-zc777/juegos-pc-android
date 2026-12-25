@@ -14,6 +14,7 @@ public final class Ajustes {
     private static final String INTENTO = "intentoSencillo";
     private static final String PUESTOS = "ajustesSencillos";
     private static final String FUNCIONA = "funcionaSencillo";
+    private static final String REPETIDO = "repetidoSencillo";
 
     private Ajustes() {}
 
@@ -28,6 +29,13 @@ public final class Ajustes {
     public static void marcarQueFunciona(Shortcut juego, boolean si) {
         juego.putExtra(FUNCIONA, si ? "1" : null);
         juego.saveData();
+    }
+
+    /** Una sola vez por configuración: true si toca repetir la misma en vez de pasar a otra. */
+    public static boolean repetir(Shortcut juego) {
+        if ("1".equals(juego.getExtra(REPETIDO))) return false;
+        juego.putExtra(REPETIDO, "1");
+        return juego.saveData();
     }
 
     /** Lee el .exe: no llamar desde el hilo de la pantalla. */
@@ -52,6 +60,7 @@ public final class Ajustes {
         }
         juego.putExtra(PUESTOS, puestos.isEmpty() ? null : TextUtils.join(",", puestos));
         if (cual != intento(juego)) juego.putExtra(FUNCIONA, null);
+        juego.putExtra(REPETIDO, null);
         juego.putExtra(INTENTO, cual == 0 ? null : String.valueOf(cual));
         return juego.saveData();
     }

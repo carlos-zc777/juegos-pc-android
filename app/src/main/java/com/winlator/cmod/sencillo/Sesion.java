@@ -38,6 +38,8 @@ public final class Sesion {
         public boolean sola;
         /** La app entera se cerró a mitad de la partida. */
         public boolean golpe;
+        /** Falló al preparar Windows, antes de pedir que se abriera el juego. */
+        public boolean preparando;
         public int segundos;
         public int fps;
     }
@@ -81,7 +83,7 @@ public final class Sesion {
             long fin = quieta > 0 ? quieta : SystemClock.elapsedRealtime();
             int segundos = lanzada == 0 || !abrio ? 0 : (int) ((fin - lanzada) / 1000);
             int fps = fps();
-            datos(c).edit().putBoolean("abierta", false).putBoolean("sola", sola).putInt("segundos", segundos).putInt("fps", fps).commit();
+            datos(c).edit().putBoolean("abierta", false).putBoolean("sola", sola).putBoolean("preparando", sola && lanzada == 0).putInt("segundos", segundos).putInt("fps", fps).commit();
             if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas);
         }
         catch (Exception error) { Log.w(TAG, "No se pudo guardar cómo terminó la partida", error); }
@@ -97,6 +99,7 @@ public final class Sesion {
         fin.acceso = acceso;
         fin.golpe = datos.getBoolean("abierta", false);
         fin.sola = datos.getBoolean("sola", false);
+        fin.preparando = datos.getBoolean("preparando", false);
         fin.segundos = datos.getInt("segundos", 0);
         fin.fps = datos.getInt("fps", 0);
         datos.edit().clear().commit();

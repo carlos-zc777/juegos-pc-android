@@ -179,7 +179,11 @@ public class MisJuegosFragment extends Fragment {
         }
         if (Ajustes.funciona(juego)) return;
         if (!fin.golpe && fin.segundos >= SUFICIENTE) { Ajustes.marcarQueFunciona(juego, true); return; }
-        if (!fin.golpe && fin.sola && fin.segundos < MUY_PRONTO) probarSiguiente(juego, true);
+        if (!fin.golpe && fin.sola && fin.segundos < MUY_PRONTO) {
+            // Si ni siquiera se pudo preparar Windows, la configuración no tiene la culpa.
+            if (fin.preparando && Ajustes.repetir(juego)) contarYJugar(juego, R.string.probando_igual, 0, 0);
+            else probarSiguiente(juego, true);
+        }
         else preguntarSiAbrio(juego);
     }
 
@@ -199,17 +203,17 @@ public class MisJuegosFragment extends Fragment {
                 adaptador.notifyDataSetChanged();
                 if (!listo) mensaje(R.string.ajustes_no_guardados);
                 else if (!quedan) ningunaFunciono(juego, total);
-                else if (esperar) contarYJugar(juego, siguiente + 1, total);
+                else if (esperar) contarYJugar(juego, R.string.probando_otra, siguiente + 1, total);
                 else jugar(juego);
             });
         });
     }
 
-    private void contarYJugar(Shortcut juego, int numero, int total) {
+    private void contarYJugar(Shortcut juego, int texto, int numero, int total) {
         cancelarCuenta();
         int[] faltan = {6};
         cuenta = new AlertDialog.Builder(requireActivity()).setTitle(juego.name)
-                .setMessage(getString(R.string.probando_otra, numero, total, faltan[0]))
+                .setMessage(getString(texto, numero, total, faltan[0]))
                 .setPositiveButton(R.string.probar_ya, (d, i) -> { cancelarCuenta(); jugar(juego); })
                 .setNegativeButton(R.string.ahora_no, (d, i) -> cancelarCuenta())
                 .setOnCancelListener(d -> cancelarCuenta()).show();
@@ -217,7 +221,7 @@ public class MisJuegosFragment extends Fragment {
             @Override public void run() {
                 if (segundero != this || cuenta == null || !isResumed()) return;
                 if (--faltan[0] <= 0) { cancelarCuenta(); jugar(juego); return; }
-                cuenta.setMessage(getString(R.string.probando_otra, numero, total, faltan[0]));
+                cuenta.setMessage(getString(texto, numero, total, faltan[0]));
                 principal.postDelayed(this, 1000);
             }
         };

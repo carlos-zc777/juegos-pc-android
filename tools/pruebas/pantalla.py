@@ -111,7 +111,10 @@ tocar("(Setup|Configuración): .*"); tocar("Recommended|Recomendada"); time.slee
 
 # Desde un zip
 tocar("Add game|Agregar juego"); tocar("In a .zip file|En un archivo .zip"); time.sleep(3); foto("13-elegir-zip")
-tocar("Prueba.zip"); time.sleep(8); foto("14-desde-zip")
+for _ in range(4):
+    tocar("Prueba.zip", 20, False); time.sleep(8)
+    if "Aventura" in textos(): break
+foto("14-desde-zip")
 if "Aventura" not in textos(): salir("el juego del zip no quedó en la lista")
 if "Aventura.exe" not in adb("shell", "ls '/sdcard/Download/Juegos PC/Prueba/Aventura'"): salir("el zip no se descomprimió")
 tocar("Aventura"); time.sleep(1)
@@ -124,12 +127,12 @@ def jugar_falso():
     b = [x for x in nodos() if re.fullmatch("Play|Jugar", x.get("text", ""))]
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", b[0].get("bounds")))
     adb("shell", f"input tap {(x1+x2)//2} {(y1+y2)//2}")
-    while time.time() - ini < 420:
+    while time.time() - ini < 560:
         time.sleep(4); viva("jugando"); t = " | ".join(x for x in textos() if x)
         clave = re.sub(r"\d+", "#", t)
         if clave not in vistas and n < 25: vistas.add(clave); n += 1; foto(f"15-jugar-{n:02d}"); print(round(time.time() - ini), "s:", t[:300], flush=True)
         if re.search("none opened|ninguna abrió", t): return "probó todas"
-        for boton in ("OK",):
+        for boton in ("OK", "Got it"):
             if boton in t.split(" | "): tocar(boton, 3, False)
     return "se acabó el tiempo"
 print("JUGAR:", jugar_falso())
