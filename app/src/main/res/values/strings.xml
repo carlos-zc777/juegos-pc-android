@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE resources [
-    <!ENTITY TERMUX_PACKAGE_NAME "com.win.xclipse">
+    <!ENTITY TERMUX_PACKAGE_NAME "app.juegospc">
     <!ENTITY TERMUX_X11_APP_NAME "WinXclipse:X11">
     ]>
 <resources>
     <string name="help">Help</string>
     <string name="close">Close</string>
-    <string name="app_name">WinXclipse</string>
+    <string name="app_name">Juegos PC</string>
     <string name="run">Run</string>
     <string name="edit">Edit</string>
     <string name="remove">Remove</string>

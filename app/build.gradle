@@ -70,7 +70,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.win.xclipse"
+        applicationId "app.juegospc"
         minSdkVersion 26
 
         // Must stay <= 28: Android 10+ (W^X policy) blocks exec() of binaries
@@ -78,8 +78,8 @@ android {
         // causing "error=13, Permission denied" at container startup.
         targetSdkVersion 28
 
-        versionCode 27
-        versionName "0.9.6"
+        versionCode 1
+        versionName "0.1"
 
         // Native build from Winlator sources
         externalNativeBuild {
@@ -100,25 +100,13 @@ android {
     }
 
     flavorDimensions "identity"
+    // Una sola identidad propia: esta versión no se hace pasar por otras apps.
     productFlavors {
-        winxclipse {
+        propio {
             dimension "identity"
-            applicationId "com.win.xclipse"
-        }
-        antutu {
-            dimension "identity"
-            applicationId "com.antutu.ABenchMark"
-        }
-        geekbench {
-            dimension "identity"
-            applicationId "com.primatelabs.geekbench6"
-        }
-        pubg {
-            dimension "identity"
-            applicationId "com.tencent.ig"
+            applicationId "app.juegospc"
         }
     }
-
 
     // Java versions: Winlator uses Java 17, Termux-X11 used 1.9
     // Using 17 is typically fine (covers 1.9 features).
