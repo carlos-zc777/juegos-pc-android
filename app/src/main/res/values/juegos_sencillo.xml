@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mis_juegos">My games</string>
+    <string name="agregar_juego">Add game</string>
+    <string name="sin_juegos">No games yet.\n\nCopy your game\'s folder to the phone, tap “Add game” and choose it.</string>
+    <string name="elige_carpeta_interna">Choose a folder in the phone\'s internal storage.</string>
+    <string name="falta_permiso_archivos">Allow access to all files so the app can open your games.</string>
+    <string name="buscando_juego">Looking for the game…</string>
+    <string name="preparando_todo">Getting everything ready. Only the first time.</string>
+    <string name="sin_programa">There is no game program (.exe) in that folder. If it is a zip or an installer, extract or install it first.</string>
+    <string name="cual_abre">Which one opens the game?</string>
+    <string name="juego_repetido">You already have that game.</string>
+    <string name="juego_no_agregado">The game could not be added.</string>
+    <string name="espera_instalacion">Wait until the installation finishes.</string>
+    <string name="jugar">Play</string>
+    <string name="modo_actual">Mode: %1$s</string>
+    <string name="modo_ahorro">Battery saver</string>
+    <string name="modo_ahorro_ayuda">Less heat, up to 30 FPS</string>
+    <string name="modo_equilibrado">Balanced</string>
+    <string name="modo_equilibrado_ayuda">Better picture, up to 60 FPS</string>
+    <string name="modo_rendimiento">Performance</string>
+    <string name="modo_rendimiento_ayuda">Lower resolution, no FPS limit. Some games may fail</string>
+    <string name="quitar_de_lista">Remove from the list</string>
+    <string name="quitar_confirmar">Remove %1$s from the list? The game\'s files are not deleted.</string>
+    <string name="carpeta_ya_no_esta">The game\'s folder is no longer there.</string>
+</resources>

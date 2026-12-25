@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mis_juegos">Mis juegos</string>
+    <string name="agregar_juego">Agregar juego</string>
+    <string name="sin_juegos">Todavía no hay juegos.\n\nCopia la carpeta de tu juego al teléfono, toca “Agregar juego” y elígela.</string>
+    <string name="elige_carpeta_interna">Elige una carpeta que esté en la memoria interna del teléfono.</string>
+    <string name="falta_permiso_archivos">Permite el acceso a todos los archivos para que la app pueda abrir tus juegos.</string>
+    <string name="buscando_juego">Buscando el juego…</string>
+    <string name="preparando_todo">Preparando todo. Solo pasa la primera vez.</string>
+    <string name="sin_programa">En esa carpeta no hay ningún programa (.exe) que abra un juego. Si es un zip o un instalador, primero hay que descomprimirlo o instalarlo.</string>
+    <string name="cual_abre">¿Cuál abre el juego?</string>
+    <string name="juego_repetido">Ese juego ya está en tu lista.</string>
+    <string name="juego_no_agregado">No se pudo agregar el juego.</string>
+    <string name="espera_instalacion">Espera a que termine la instalación.</string>
+    <string name="jugar">Jugar</string>
+    <string name="modo_actual">Modo: %1$s</string>
+    <string name="modo_ahorro">Ahorro</string>
+    <string name="modo_ahorro_ayuda">Se calienta menos, hasta 30 FPS</string>
+    <string name="modo_equilibrado">Equilibrado</string>
+    <string name="modo_equilibrado_ayuda">Se ve mejor, hasta 60 FPS</string>
+    <string name="modo_rendimiento">Rendimiento</string>
+    <string name="modo_rendimiento_ayuda">Menos resolución y sin límite de FPS. Algún juego puede fallar</string>
+    <string name="quitar_de_lista">Quitar de la lista</string>
+    <string name="quitar_confirmar">¿Quitar %1$s de la lista? Los archivos del juego no se borran.</string>
+    <string name="carpeta_ya_no_esta">La carpeta del juego ya no está.</string>
+</resources>

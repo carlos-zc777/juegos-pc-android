@@ -152,7 +152,7 @@ public class MainActivity extends LocalizedActivity implements NavigationView.On
             openInputControls();
         } else {
             int selectedMenuItemId = intent.getIntExtra("selected_menu_item_id", 0);
-            int menuItemId = selectedMenuItemId > 0 ? selectedMenuItemId : R.id.main_menu_shortcuts;
+            int menuItemId = selectedMenuItemId > 0 ? selectedMenuItemId : R.id.main_menu_games;
 
             actionBar.setHomeAsUpIndicator(R.drawable.icon_action_bar_menu);
             onNavigationItemSelected(navigationView.getMenu().findItem(menuItemId));
@@ -631,13 +631,15 @@ public class MainActivity extends LocalizedActivity implements NavigationView.On
         FragmentManager fragmentManager = getSupportFragmentManager();
         List<Fragment> fragments = fragmentManager.getFragments();
         for (Fragment fragment : fragments) {
-            if (fragment instanceof ContainersFragment && fragment.isVisible()) {
+            if (fragment instanceof com.winlator.cmod.sencillo.MisJuegosFragment && fragment.isVisible()) {
                 finish();
                 return;
             }
         }
 
-        show(new ContainersFragment(), true);  // Pass `true` to trigger the reverse animation
+        // Un contenedor vuelve a su lista; todo lo demás, a los juegos.
+        if (current instanceof ContainerDetailFragment) show(new ContainersFragment(), true);
+        else show(new com.winlator.cmod.sencillo.MisJuegosFragment(), true);
     }
 
     public void setOpenFileCallback(Callback<Uri> openFileCallback) {
@@ -711,6 +713,9 @@ public class MainActivity extends LocalizedActivity implements NavigationView.On
         }
 
         switch (item.getItemId()) {
+            case R.id.main_menu_games:
+                show(new com.winlator.cmod.sencillo.MisJuegosFragment(), false);
+                break;
             case R.id.main_menu_shortcuts:
                 show(new ShortcutsFragment(), false);  // Forward animation
                 break;
