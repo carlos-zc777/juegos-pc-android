@@ -111,8 +111,14 @@ tocar("(Setup|Configuración): .*"); tocar("Recommended|Recomendada"); time.slee
 
 # Desde un zip
 tocar("Add game|Agregar juego"); tocar("In a .zip file|En un archivo .zip"); time.sleep(3); foto("13-elegir-zip")
-for _ in range(4):
-    tocar("Prueba.zip", 20, False); time.sleep(8)
+for vez in range(5):
+    # El selector de Android 11 no hace caso de un toque instantáneo: se prueba uno más largo y en la imagen.
+    z = [n for n in nodos() if n.get("text") == "Prueba.zip"]
+    if z:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", z[0].get("bounds")))
+        x, y = (x1 + x2) // 2, (y1 + y2) // 2 - (280 if vez % 2 else 0)
+        adb("shell", f"input tap {x} {y}" if vez == 0 else f"input swipe {x} {y} {x+2} {y+2} 90"); print("toque", vez, x, y, flush=True)
+    time.sleep(8)
     if "Aventura" in textos(): break
 foto("14-desde-zip")
 if "Aventura" not in textos(): salir("el juego del zip no quedó en la lista")
