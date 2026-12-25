@@ -15,6 +15,7 @@ public final class Ajustes {
     private static final String PUESTOS = "ajustesSencillos";
     private static final String FUNCIONA = "funcionaSencillo";
     private static final String REPETIDO = "repetidoSencillo";
+    private static final String ARGUMENTOS = "argumentosSencillo";
 
     private Ajustes() {}
 
@@ -70,6 +71,43 @@ public final class Ajustes {
         return juego.saveData();
     }
 
+    // ---- Opciones de arranque (Unity): una por partida ----
+
+    /** Qué opción toca probar, o -1 si no se está buscando. */
+    static int opcion(Shortcut juego) {
+        return juego.getExtra("opcionesSencillo").isEmpty() ? -1 : Opciones.leer(juego.getExtra("opcionesSencillo").substring(1)).size();
+    }
+
+    /** Si la persona escribió sus propios argumentos no se tocan: se comparan solo los núcleos. */
+    static boolean pedirOpciones(Shortcut juego) {
+        String propios = juego.getExtra("execArgs");
+        boolean suyos = !propios.isEmpty() && !("," + juego.getExtra(PUESTOS) + ",").contains(",execArgs,");
+        File exe = juego.resolveExecutableFile();
+        if (suyos || exe == null || Motor.de(exe).tipo != Motor.Tipo.UNITY) return false;
+        juego.putExtra("opcionesSencillo", ">");
+        juego.putExtra(ARGUMENTOS, null);
+        return aplicar(juego, Modo.de(juego), intento(juego));
+    }
+
+    /** Apunta la partida y prepara la siguiente. Devuelve "SIGUE:n", "FALTA" o "OPCION:n". */
+    static String guardarOpcion(Shortcut juego, double fps, boolean noAbrio) {
+        if (fps <= 0 && !noAbrio) return "FALTA";
+        String lista = juego.getExtra("opcionesSencillo") + String.format(java.util.Locale.US, "%.1f;", fps);
+        List<Double> resultados = Opciones.leer(lista.substring(1));
+        if (resultados.size() < Opciones.UNITY.length) {
+            juego.putExtra("opcionesSencillo", lista);
+            juego.putExtra(ARGUMENTOS, Opciones.UNITY[resultados.size()]);
+            aplicar(juego, Modo.de(juego), intento(juego));
+            return "SIGUE:" + resultados.size();
+        }
+        int mejor = Opciones.mejor(resultados);
+        juego.putExtra("opcionesSencillo", null);
+        juego.putExtra("resultadosSencillo", lista);
+        juego.putExtra(ARGUMENTOS, mejor == 0 ? null : Opciones.UNITY[mejor]);
+        aplicar(juego, Modo.de(juego), intento(juego));
+        return "OPCION:" + mejor;
+    }
+
     /** Si la partida fue muy corta se deja pedida para la próxima. */
     static String guardarBusqueda(Shortcut juego, Reparto pruebas) {
         if (!pruebas.alcanza()) return "FALTA";
@@ -99,6 +137,11 @@ public final class Ajustes {
             if (cual == 0 && !juego.getExtra(clave).isEmpty()) continue;
             juego.putExtra(clave, ajuste.getValue());
             if (!clave.equals("fexcorePreset")) puestos.add(clave);
+        }
+        String extra = juego.getExtra(ARGUMENTOS);
+        if (!extra.isEmpty() && (juego.getExtra("execArgs").isEmpty() || puestos.contains("execArgs"))) {
+            juego.putExtra("execArgs", (juego.getExtra("execArgs") + " " + extra).trim());
+            if (!puestos.contains("execArgs")) puestos.add("execArgs");
         }
         juego.putExtra(PUESTOS, puestos.isEmpty() ? null : TextUtils.join(",", puestos));
         if (cual != intento(juego)) juego.putExtra(FUNCIONA, null);

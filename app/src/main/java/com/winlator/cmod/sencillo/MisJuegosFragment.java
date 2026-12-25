@@ -196,18 +196,36 @@ public class MisJuegosFragment extends Fragment {
     }
 
     private void contarBusqueda(Shortcut juego, Sesion.Fin fin) {
-        String texto = fin.hallazgo.equals("FALTA") ? getString(R.string.busqueda_falta)
+        if (Ajustes.opcion(juego) >= 0) { seguirOpciones(juego, fin); return; }
+        String texto = fin.hallazgo.startsWith("OPCION") ? fin.fpsDespues > fin.fpsAntes ? getString(R.string.busqueda_mejora, fin.fpsAntes, fin.fpsDespues) : getString(R.string.busqueda_igual, fin.fpsAntes)
+                : fin.hallazgo.equals("FALTA") ? getString(R.string.busqueda_falta)
                 : fin.hallazgo.equals("FALLO") ? getString(R.string.busqueda_fallo)
                 : fin.hallazgo.equals(Reparto.Forma.NORMAL.name()) ? getString(R.string.busqueda_igual, fin.fpsAntes)
                 : getString(R.string.busqueda_mejora, fin.fpsAntes, fin.fpsDespues);
         new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(texto).setPositiveButton(android.R.string.ok, null).show();
     }
 
+    private void seguirOpciones(Shortcut juego, Sesion.Fin fin) {
+        int total = Opciones.UNITY.length;
+        String texto = fin.hallazgo.equals("FALTA") ? getString(R.string.prueba_corta, fin.opcion + 1, total)
+                : getString(R.string.prueba_lista, fin.opcion + 1, total, fin.fpsOpcion);
+        new AlertDialog.Builder(requireActivity()).setTitle(juego.name).setMessage(texto)
+                .setPositiveButton(R.string.seguir, (d, i) -> jugar(juego)).setNegativeButton(R.string.ahora_no, null).show();
+    }
+
     private void buscarFps(Shortcut juego) {
-        new AlertDialog.Builder(requireActivity()).setTitle(R.string.buscar_fps).setMessage(R.string.buscar_fps_ayuda)
+        TRABAJO.execute(() -> {
+            File exe = juego.resolveExecutableFile();
+            boolean unity = exe != null && Motor.de(exe).tipo == Motor.Tipo.UNITY;
+            principal.post(() -> { if (isAdded()) explicarBusqueda(juego, unity); });
+        });
+    }
+
+    private void explicarBusqueda(Shortcut juego, boolean unity) {
+        new AlertDialog.Builder(requireActivity()).setTitle(R.string.buscar_fps).setMessage(unity ? R.string.buscar_fps_unity : R.string.buscar_fps_ayuda)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.jugar, (d, i) -> TRABAJO.execute(() -> {
-                    boolean listo = Ajustes.pedirBusqueda(juego);
+                    boolean listo = Ajustes.opcion(juego) >= 0 || Ajustes.pedirOpciones(juego) || Ajustes.pedirBusqueda(juego);
                     principal.post(() -> { if (isAdded()) { if (listo) jugar(juego); else aviso(R.string.ajustes_no_guardados); } });
                 })).show();
     }

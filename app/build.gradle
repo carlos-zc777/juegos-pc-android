@@ -78,8 +78,8 @@ android {
         // causing "error=13, Permission denied" at container startup.
         targetSdkVersion 28
 
-        versionCode 5
-        versionName "0.5"
+        versionCode 6
+        versionName "0.6"
 
         // Native build from Winlator sources
         externalNativeBuild {

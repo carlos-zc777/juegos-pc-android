@@ -57,4 +57,9 @@
     <string name="busqueda_fallo">Your phone did not allow changing the cores. The game stays as it was.</string>
     <string name="busqueda_igual">I tried the three ways and none beats what you had: %1$d FPS. Left as it was.</string>
     <string name="busqueda_mejora">Found something better! From %1$d to %2$d FPS on average. Saved for this game.</string>
+    <string name="buscar_fps_unity">We will do 4 short sessions, about 2 minutes each, on the same track or area. Each time the app opens the game in a different way, and in the end it keeps the fastest. A message will tell you when you can leave.</string>
+    <string name="prueba_basta">That is enough: you can leave the game for the next test.</string>
+    <string name="prueba_corta">That session was too short to measure. Let us repeat test %1$d of %2$d: play about 2 minutes, until the message appears.</string>
+    <string name="prueba_lista">Test %1$d of %2$d done: %3$d FPS. Go on with the next one?</string>
+    <string name="seguir">Continue</string>
 </resources>

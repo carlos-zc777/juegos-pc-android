@@ -57,4 +57,9 @@
     <string name="busqueda_fallo">Tu teléfono no dejó cambiar los núcleos. El juego sigue como antes.</string>
     <string name="busqueda_igual">Probé las tres formas y ninguna mejora lo que ya tenías: %1$d FPS. Lo dejo como estaba.</string>
     <string name="busqueda_mejora">¡Encontré algo mejor! De %1$d a %2$d FPS de media. Ya quedó guardado para este juego.</string>
+    <string name="buscar_fps_unity">Vamos a hacer 4 partidas cortas, de unos 2 minutos cada una, en la misma pista o zona. En cada una la app abre el juego de otra manera, y al final se queda con la más rápida. Te aviso en pantalla cuando ya puedas salir.</string>
+    <string name="prueba_basta">Ya tengo suficiente: puedes salir del juego para la siguiente prueba.</string>
+    <string name="prueba_corta">Esta partida fue muy corta y no alcanzó para medir. Repitamos la prueba %1$d de %2$d: juega unos 2 minutos, hasta que te avise.</string>
+    <string name="prueba_lista">Prueba %1$d de %2$d lista: %3$d FPS. ¿Vamos con la siguiente?</string>
+    <string name="seguir">Seguir</string>
 </resources>

@@ -29,6 +29,9 @@ final class Medidor {
 
     private final HudDataSource datos;
     private final List<String> filas = new ArrayList<>();
+    private final List<Double> todosLosFps = new ArrayList<>();
+    private final Context contexto;
+    private volatile boolean avisar;
     private final Hilos juego, servidor, app;
     private String procesoJuego, procesoServidor;
     private volatile boolean sigue = true;
@@ -40,6 +43,7 @@ final class Medidor {
     private String fallo = "";
 
     Medidor(Context contexto) {
+        this.contexto = contexto.getApplicationContext();
         long tictac = Os.sysconf(OsConstants._SC_CLK_TCK);
         juego = new Hilos(tictac);
         servidor = new Hilos(tictac);
@@ -65,6 +69,10 @@ final class Medidor {
                 double fps = (van - cuadros) * 1e9 / (ahora - antes);
                 cuadros = van;
                 antes = ahora;
+                if (sigue && van > 0) {
+                    synchronized (todosLosFps) { todosLosFps.add(fps); }
+                    if (avisar && mediana() > 0) avisarQueBasta();
+                }
                 if (sigue && van > 0) anotar((int) ((ahora - inicio) / 1_000_000_000L), fps, ahora);
             }
             catch (RuntimeException error) { Log.w("MisJuegos", "No se pudo medir", error); }
@@ -104,6 +112,17 @@ final class Medidor {
     void reparto(Reparto.Forma guardada, boolean comparar) {
         forma = guardada;
         comparacion = comparar && !rapidos.equals(todos) ? new Reparto() : null;
+    }
+
+    /** Avisa en pantalla cuando ya hay medidas de sobra. */
+    void avisarAlCompletar() { avisar = true; }
+
+    double mediana() { synchronized (todosLosFps) { return Opciones.mediana(todosLosFps); } }
+
+    private void avisarQueBasta() {
+        avisar = false;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                android.widget.Toast.makeText(contexto, com.winlator.cmod.R.string.prueba_basta, android.widget.Toast.LENGTH_LONG).show());
     }
 
     Reparto comparacion() { return comparacion; }

@@ -38,6 +38,8 @@ public class PruebaMotor {
       int base=r.rondas(); while(r.rondas()<base+6) r.anotar(nivel[caso][r.toca().ordinal()]*(0.92+0.16*az.nextDouble()));
       if(caso>0) ok("reparto caso "+caso,r.ganadora(),caso==2?Reparto.Forma.PESADOS:Reparto.Forma.NORMAL); else ok("reparto caso 0",r.ganadora(),Reparto.Forma.RAPIDOS); }
     Reparto corto=new Reparto(); for(int i=0;i<6;i++) corto.anotar(corto.toca()==Reparto.Forma.NORMAL?20:60); ok("con pocas rondas no decide",corto.ganadora(),Reparto.Forma.NORMAL);
+    java.util.List<Double> med=new java.util.ArrayList<>(java.util.List.of(0.0,0.0,60.0,62.0,60.0)); for(int i=0;i<13;i++) med.add(30.0+i); ok("mediana con pocas medidas",Opciones.mediana(med),0.0); med.add(43.0); ok("mediana sin menús",Opciones.mediana(med),36.5);
+    ok("mejor opción",Opciones.mejor(Opciones.leer("34.0;52.5;36.0;55.1;")),3); ok("diferencia de casualidad",Opciones.mejor(Opciones.leer("34.0;36.5;0.0;37.0;")),0); ok("leer vacío",Opciones.leer("").size(),0);
     for(String f:a){Motor m=Motor.de(new File(f)); System.out.println(new File(f).getName()+" -> "+m.tipo+" "+m.bits+" "+m.dlls); int i=0; for(var p:Plan.para(m,"version=1.10.3-arm64ec-async,framerate=0")) System.out.println("   "+(i++)+" "+p);}
     System.out.println(mal==0?"TODO BIEN":"FALLAN "+mal);
   }}

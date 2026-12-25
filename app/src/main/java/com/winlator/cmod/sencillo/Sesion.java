@@ -47,7 +47,7 @@ public final class Sesion {
         public int fps;
         /** Resultado de "Buscar más FPS": una Forma, FALTA, FALLO, o vacío si no se pidió. */
         public String hallazgo;
-        public int fpsAntes, fpsDespues;
+        public int fpsAntes, fpsDespues, fpsOpcion, opcion;
     }
 
     private Sesion() {}
@@ -73,7 +73,9 @@ public final class Sesion {
         File exe = juego == null ? null : juego.resolveExecutableFile();
         if (medidor == null || exe == null) return;
         medidor.programa(exe.getName());
-        medidor.reparto(Ajustes.reparto(juego), Ajustes.buscaFps(juego));
+        boolean opciones = Ajustes.opcion(juego) >= 0;
+        medidor.reparto(Ajustes.reparto(juego), Ajustes.buscaFps(juego) && !opciones);
+        if (opciones) medidor.avisarAlCompletar();
     }
 
     /** Un cuadro del juego. Lo llama un solo hilo; las pausas largas no cuentan. */
@@ -111,10 +113,15 @@ public final class Sesion {
             long fin = quieta > 0 ? quieta : SystemClock.elapsedRealtime();
             int segundos = lanzada == 0 || !abrio ? 0 : (int) ((fin - lanzada) / 1000);
             int fps = fps();
+            double mediana = medidor == null ? 0 : medidor.mediana();
+            int opcion = juego == null ? -1 : Ajustes.opcion(juego);
             Reparto comparacion = medidor == null ? null : medidor.comparacion();
             String fallo = medidor == null ? "" : medidor.fallo();
             List<String> medidas = medidor == null ? new java.util.ArrayList<>() : medidor.terminar();
             medidor = null;
+            medidas.add(String.format(Locale.US, "Mediana: %.1f FPS", mediana));
+            SharedPreferences.Editor resultado = datos(c).edit();
+            if (opcion >= 0) resultado.putInt("fpsOpcion", (int) Math.round(mediana)).putInt("opcion", opcion);
             if (comparacion != null && juego != null) {
                 medidas.add("");
                 medidas.add("Comparación de núcleos: " + comparacion.resumen());
@@ -124,7 +131,16 @@ public final class Sesion {
             }
             if (!fallo.isEmpty()) medidas.add("No se pudo repartir: " + fallo);
             datos(c).edit().putBoolean("abierta", false).putBoolean("sola", sola).putBoolean("preparando", sola && lanzada == 0).putInt("segundos", segundos).putInt("fps", fps).commit();
-            if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas, medidas);
+            // El informe debe decir con qué se jugó, no lo que se prepara para la próxima.
+            try { if (juego != null) informe(juego, abrio, sola, razon, segundos, fps, procesos, lineas, medidas); }
+            catch (Exception error) { Log.w(TAG, "No se pudo escribir el informe", error); }
+            if (opcion >= 0) {
+                String hallazgo = Ajustes.guardarOpcion(juego, mediana, sola && segundos < 60);
+                List<Double> lista = Opciones.leer(juego.getExtra("resultadosSencillo").replaceFirst("^>", ""));
+                if (hallazgo.startsWith("OPCION") && !lista.isEmpty())
+                    resultado.putInt("fpsAntes", (int) Math.round(lista.get(0))).putInt("fpsDespues", (int) Math.round(lista.get(Opciones.mejor(lista))));
+                resultado.putString("hallazgo", hallazgo).commit();
+            }
         }
         catch (Exception error) { Log.w(TAG, "No se pudo guardar cómo terminó la partida", error); }
         finally { viva = false; }
@@ -143,6 +159,8 @@ public final class Sesion {
         fin.segundos = datos.getInt("segundos", 0);
         fin.fps = datos.getInt("fps", 0);
         fin.hallazgo = datos.getString("hallazgo", "");
+        fin.fpsOpcion = datos.getInt("fpsOpcion", 0);
+        fin.opcion = datos.getInt("opcion", 0);
         fin.fpsAntes = datos.getInt("fpsAntes", 0);
         fin.fpsDespues = datos.getInt("fpsDespues", 0);
         datos.edit().clear().commit();
