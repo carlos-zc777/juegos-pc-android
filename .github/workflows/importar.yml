@@ -1,0 +1,35 @@
+name: Importar WinXclipse
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    env:
+      BASE: cb50f19e7a83867a6678de96fa36c831d76c6045
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el código original encima de lo nuestro
+        run: |
+          set -euo pipefail
+          test ! -e app || { echo "Ya está importado"; exit 1; }
+          mkdir /tmp/nuestro && cp -r README.md CAMBIOS.md componentes.sha256 .github /tmp/nuestro/
+          git fetch --depth 1 https://github.com/avavo/WinXclipse.git "$BASE"
+          git read-tree "$BASE"
+          git checkout-index -a -f
+          git mv -f README.md README-WinXclipse.md
+          git rm -q --cached app/src/main/assets/imagefs.tzst app/src/main/assets/proton-9.0-arm64ec.tzst
+          rm app/src/main/assets/imagefs.tzst app/src/main/assets/proton-9.0-arm64ec.tzst
+          sed -i '/filter=lfs/d' .gitattributes
+          sed -i -e '/^!app\/src\/main\/assets\/imagefs.tzst$/d' -e '/^!app\/src\/main\/assets\/proton-9.0-arm64ec.tzst$/d' .gitignore
+          printf '\n# Los trae la compilación (ver componentes.sha256).\napp/src/main/assets/imagefs.tzst\napp/src/main/assets/proton-9.0-arm64ec.tzst\n' >> .gitignore
+          cp -r /tmp/nuestro/. .
+          git add README.md CAMBIOS.md componentes.sha256 .github .gitattributes .gitignore
+          git config user.name "carlos-zc777"
+          git config user.email "238801766+carlos-zc777@users.noreply.github.com"
+          git commit -q -m "Importa WinXclipse 0.9.6 como base" -m "Código de https://github.com/avavo/WinXclipse, commit $BASE, GPL-3.0."
+          git ls-files -s | awk '$1==160000{print "submódulo:",$2,$4}'
+          git diff --stat "$BASE" HEAD | tail -12
+          git push origin HEAD:main
